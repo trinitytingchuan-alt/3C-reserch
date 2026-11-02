@@ -295,7 +295,7 @@
           '<div class="sig-card"><div class="sig-h">竞品信号 · Competitor</div><div class="sig-b">' + esc(p.competitorSignal || '') + '</div></div>' +
           '<div class="sig-card"><div class="sig-h">趋势信号 · Trend</div><div class="sig-b">' + esc(p.trendSignal || '') + '</div></div>' +
           '</div>' +
-          (p.tam ? '<div class="prd-pull">目标：在现有硬件/生态底座上补齐该能力，把体验缺口转为差异化卖点，而非重新立项。</div>' : '') +
+          (p.tam ? '<div class="prd-pull">目标：在现有硬件与生态基础上补齐该能力，把体验缺口转为差异化卖点。</div>' : '') +
           '</div>'
         },
         {n:'1.2',l:'评分摘要',a:'ps-08',v:true,c:sec08},
