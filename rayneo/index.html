@@ -1105,7 +1105,7 @@ body{
     <p class="sub">以「真实场景锚定 → 跨源交叉验证 → 10 维评分排序 → 分需求落地推演」为四步闭环，把客观信号转化为可量化的 TOP5 产品机会。每步下钻可见采集策略、数据规则与评分模型。</p>
   </div>
 
-  <div class="method-rich reveal">
+  <div class="method-rich">
     <!-- 四步法 · 横向流程带 -->
     <div class="m-block">
       <div class="m-block-head"><div class="mh-mark">01</div><div class="mh-main"><h3>四步闭环工作流</h3><span class="mh-sub">先有场景，再有功能；先有证据，再有结论</span></div><span class="mh-idx">STEP</span></div>
@@ -1828,7 +1828,7 @@ function onScroll(){
 addEventListener('scroll',onScroll,{passive:true});
 addEventListener('resize',onScroll);
 onScroll();
-const io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); e.target.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%'); io.unobserve(e.target);} }); },{threshold:.12}):null;
+const io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); e.target.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%'); io.unobserve(e.target);} }); },{threshold:0}):null;
 if(io) document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
 
