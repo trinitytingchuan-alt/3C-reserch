@@ -1,0 +1,683 @@
+<!doctype html><html lang="zh-CN" data-scheme="b"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>需求发现方法论 · 版式重设计候选</title>
+<style>
+/* ==========================================================================
+   方法论板块 UI 美化候选（独立预览页，未合并进主页）
+   令牌与主页 src/css/tokens.css 完全一致，不新造风格语言。
+   三套方案共用同一棵内容 DOM，切换只改 html[data-scheme]，纯 CSS 生效。
+     方案 A 编辑分层 — 全浅色，靠字号阶、分组带与去边框做主次
+     方案 B 深浅节奏 — A + 01/08 深色书挡 + 权重/分档/成熟度图形化（推荐）
+     方案 C 聚焦折叠 — B + 03–07 双列规格清单 + 01 主张级大字，主次最强
+   块 02 的 .bt-wrap 子树按 UC-45 原样复制 variants/b-table.html，未作改动。
+   ========================================================================== */
+:root{
+  --paper:#FFFFFF; --surface:#F5F5F7; --surface-2:#FBFBFD;
+  --ink:#1D1D1F; --ink-mid:#515154; --ink-lo:#86868B; --ink-faint:#A1A1A6;
+  --line:#D2D2D7; --line-soft:#E8E8ED; --line-strong:#B8B8BE;
+  --signal:#0071E3; --signal-press:#005BBF; --signal-dim:rgba(0,113,227,.06); --signal-line:rgba(0,113,227,.28);
+  --font-display:"Manrope","Noto Sans SC",sans-serif;
+  --font-body:"Manrope","Noto Sans SC",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
+  --s2:8px; --s3:16px; --s4:24px; --s5:40px; --s6:64px; --s7:96px; --s8:160px;
+  --r-xs:10px; --r-sm:12px; --r-md:18px; --r-lg:22px;
+  --ease:cubic-bezier(.22,1,.36,1); --maxw:1120px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
+  --shadow-hi:0 2px 6px rgba(0,0,0,.05),0 18px 48px rgba(0,0,0,.10);
+}
+/* 深色面板语言：与主页 .epilogue 同一族（近黑 #0B0C10 + 冷蓝 #5FA8FF），不新造第二套强调色 */
+:root{
+  --night:#0B0C10; --night-2:#14161C; --night-line:rgba(255,255,255,.09);
+  --night-hi:#F2F4F8; --night-mid:#AEB6C4; --night-lo:#7E8796; --night-signal:#5FA8FF;
+  --shell:1px solid var(--line-soft);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,h5{font-family:var(--font-display);font-weight:600;letter-spacing:-.03em;line-height:1.12;color:var(--ink)}
+p{color:var(--ink-mid)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px;border-radius:4px}
+
+/* === 预览页外壳 === */
+.page{max-width:var(--maxw);margin:0 auto;padding:56px 32px 96px}
+.vtag{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);background:var(--paper);border:1px solid var(--signal-line);border-radius:999px;padding:6px 14px}
+.page > h1{margin-top:20px;font-size:clamp(30px,4vw,44px);letter-spacing:-.035em}
+.goal{margin-top:16px;max-width:72ch;font-size:16px;line-height:1.7;color:var(--ink-mid)}
+.back{display:inline-block;font-family:var(--font-mono);font-size:11px;color:var(--signal);margin-bottom:26px}
+.ft{margin-top:56px;padding-top:18px;border-top:1px solid var(--line-soft);font-family:var(--font-mono);font-size:11px;color:var(--ink-lo)}
+
+/* === 顶部方案切换卡 === */
+.scheme-bar{margin:40px 0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sc{position:relative;text-align:left;padding:18px 18px 20px;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-md);box-shadow:var(--shadow);transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s var(--ease)}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shadow-hi);border-color:var(--line)}
+.sc .sc-k{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-lo)}
+.sc .sc-n{display:block;margin-top:9px;font-family:var(--font-display);font-size:17px;font-weight:600;letter-spacing:-.02em}
+.sc .sc-d{display:block;margin-top:7px;font-size:12.5px;line-height:1.65;color:var(--ink-mid)}
+.sc .sc-pick{display:inline-block;margin-top:12px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-lo)}
+.sc[aria-pressed="true"]{border-color:var(--signal);box-shadow:0 2px 6px rgba(0,113,227,.07),0 18px 44px rgba(0,113,227,.13)}
+.sc[aria-pressed="true"] .sc-k{color:var(--signal)}
+.sc[aria-pressed="true"] .sc-pick{color:var(--signal)}
+.sc[aria-pressed="true"]::after{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--signal)}
+.rec{position:absolute;top:14px;right:14px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;color:var(--signal);background:var(--signal-dim);border:1px solid var(--signal-line);border-radius:5px;padding:2px 7px}
+@media(max-width:768px){.scheme-bar{grid-template-columns:1fr}.page{padding:36px 16px 72px}}
+
+/* === 方法论段首 === */
+#method{padding:24px 0 0}
+#method .sec-head{margin-bottom:28px}
+#method .sec-head .eyebrow{display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--signal);font-weight:500;margin-bottom:12px}
+#method .sec-head h2{font-size:clamp(28px,3.6vw,42px)}
+#method .sec-head .sub{margin-top:14px;font-size:17px;line-height:1.6;color:var(--ink-lo);max-width:64ch}
+
+/* === 方法论地图（无序号分组跳转条） === */
+.m2-map{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin:0 0 28px;background:rgba(245,245,247,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line-soft);border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.04)}
+.m2-map a{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;color:var(--ink-mid);border:1px solid transparent;transition:color .4s var(--ease),background .4s var(--ease),border-color .4s var(--ease)}
+.m2-map a .dot{width:6px;height:6px;border-radius:50%;background:var(--line-strong);transition:background .4s var(--ease),transform .4s var(--ease)}
+.m2-map a:hover{color:var(--ink);background:var(--paper)}
+.m2-map a.on{color:var(--signal);background:var(--paper);border-color:var(--signal-line)}
+.m2-map a.on .dot{background:var(--signal);transform:scale(1.25)}
+.m2-map .lead{display:flex;align-items:center;padding:0 6px 0 10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+@media(max-width:768px){.m2-map{gap:6px;padding:9px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:16px}.m2-map::-webkit-scrollbar{display:none}.m2-map a{flex:none;padding:7px 12px;font-size:10.5px}.m2-map .lead{display:none}.m2-band{scroll-margin-top:72px}}
+
+/* === 分组带 === */
+.m2-band{margin-top:14px;scroll-margin-top:92px}
+.m2-band-h{display:flex;align-items:center;gap:14px;margin:34px 2px 14px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-lo)}
+.m2-band-h::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+.m2-band-h .cnt{letter-spacing:.06em;color:var(--ink-faint)}
+.m2-band:first-of-type .m2-band-h{margin-top:0}
+
+/* === 块外壳：三级规格（纲领 / 规则 / 边界） === */
+#method .method-rich{display:flex;flex-direction:column;gap:14px}
+#method .m2-block{background:var(--paper);border:var(--shell);border-radius:var(--r-lg);box-shadow:var(--shadow);scroll-margin-top:76px;transition:box-shadow .5s var(--ease),border-color .5s var(--ease)}
+#method .m2-block:hover{box-shadow:var(--shadow-hi)}
+#method .m2-head{display:flex;align-items:flex-start;gap:18px;padding:22px 26px;border-bottom:1px solid var(--line-soft)}
+#method .m2-no{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;font-family:var(--font-mono);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink-lo);border:1px solid var(--line);background:var(--surface-2);transition:color .5s var(--ease),border-color .5s var(--ease),background .5s var(--ease)}
+#method .m2-ht{flex:1;min-width:0}
+#method .m2-tier{display:block;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+#method .m2-ht h3{margin-top:6px;font-size:19px;font-weight:600;letter-spacing:-.025em}
+#method .m2-ht p{margin-top:7px;font-size:13.5px;line-height:1.65;color:var(--ink-mid);max-width:78ch;text-wrap:balance}
+#method .m2-idx{flex:none;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-faint);letter-spacing:.1em;padding-top:14px}
+#method .m2-body{padding:24px 26px 26px}
+
+/* Tier 1 纲领块：双壳体量（外框 + 内芯），强调书脊与实心序号 */
+#method .m2-block[data-tier="1"]{padding:5px;background:var(--surface-2);border:1px solid var(--line);border-radius:26px;box-shadow:0 2px 4px rgba(0,0,0,.04),0 22px 56px rgba(0,0,0,.09)}
+#method .m2-block[data-tier="1"] > *{background:var(--paper);border-radius:21px}
+#method .m2-block[data-tier="1"] .m2-head{border-bottom:1px solid var(--line-soft);border-radius:21px 21px 0 0;background:linear-gradient(180deg,var(--surface-2),var(--paper));position:relative}
+#method .m2-block[data-tier="1"] .m2-head::before{content:"";position:absolute;left:0;top:20px;width:3px;height:34px;border-radius:0 3px 3px 0;background:var(--signal)}
+#method .m2-block[data-tier="1"] .m2-no{color:#fff;background:var(--signal);border-color:var(--signal);box-shadow:0 4px 14px rgba(0,113,227,.24)}
+#method .m2-block[data-tier="1"] .m2-tier{color:var(--signal)}
+#method .m2-block[data-tier="1"] .m2-ht h3{font-size:22px}
+#method .m2-block[data-tier="1"] .m2-body{padding:26px 28px 28px}
+/* Tier 3 边界块：深色收束（方案 B / C 生效，方案 A 保持浅色） */
+#method .m2-block[data-tier="3"]{background:var(--night);border-color:rgba(255,255,255,.07);box-shadow:0 2px 4px rgba(0,0,0,.18),0 22px 56px rgba(0,0,0,.22)}
+#method .m2-block[data-tier="3"] .m2-head{border-bottom-color:var(--night-line);background:transparent}
+#method .m2-block[data-tier="3"] .m2-no{color:var(--night-signal);background:rgba(95,168,255,.10);border-color:rgba(95,168,255,.26)}
+#method .m2-block[data-tier="3"] .m2-tier{color:var(--night-signal)}
+#method .m2-block[data-tier="3"] .m2-ht h3{color:var(--night-hi)}
+#method .m2-block[data-tier="3"] .m2-ht p{color:var(--night-mid)}
+#method .m2-block[data-tier="3"] .m2-idx{color:var(--night-lo)}
+#method .m2-block[data-tier="3"] .m2-body{background:radial-gradient(120% 100% at 0% 0%,rgba(95,168,255,.07),transparent 60%)}
+
+/* === 块内小标题：由「蓝色实心标签」降级为中性刻度尺，把蓝留给焦点值 === */
+/* === 分段结构：段头升级为可扫读的编辑式侧标，正文按段成组 === */
+#method .m2-sec{display:grid;grid-template-columns:198px minmax(0,1fr);gap:20px 32px;align-items:start;padding:30px 0 32px;border-top:1px solid var(--line-soft)}
+#method .m2-sec:first-child{margin-top:0;padding-top:2px;border-top:0}
+#method .m2-sec:last-child{padding-bottom:2px}
+#method .m2-sec-h{position:sticky;top:98px;padding-top:3px}
+#method .m2-sec-h::before{content:"";display:block;width:20px;height:2px;margin-bottom:12px;border-radius:2px;background:var(--signal)}
+#method .m2-sec-t{display:block;font-family:var(--font-display);font-size:16.5px;font-weight:600;letter-spacing:-.015em;line-height:1.35;color:var(--ink)}
+#method .m2-sec-b{display:flex;flex-direction:column;gap:10px;min-width:0}
+#method .m2-block[data-tier="1"] .m2-sec{grid-template-columns:1fr;gap:16px;padding:28px 0 30px}
+#method .m2-block[data-tier="1"] .m2-sec-h{position:static}
+#method .m2-block[data-tier="1"] .m2-sec-t{font-size:19px}
+#method .m2-body > .m2-goal{margin-bottom:6px}
+#method .m2-goal,#method .m2-note{font-size:14px;line-height:1.85;color:var(--ink-mid);max-width:78ch}
+#method .m2-note{padding-left:16px;border-left:1px solid var(--line)}
+#method .m2-note + .m2-note{margin-top:2px}
+#method .m2-rule{display:flex;gap:14px;align-items:center;margin-top:6px;padding:14px 18px;border-left:2px solid var(--signal);border-radius:0 12px 12px 0;background:var(--signal-dim)}
+#method .m2-rule b{flex:none;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
+#method .m2-rule span{font-size:13.5px;line-height:1.65;color:var(--ink)}
+
+/* === 01 两层判定 === */
+#method .m2-layers{display:flex;flex-direction:column;gap:0}
+#method .m2-layer{display:grid;grid-template-columns:250px 1fr;gap:26px;padding:22px 24px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--surface-2)}
+#method .m2-layer[data-layer="1"]{border-color:var(--signal-line);background:var(--paper);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+#method .m2-lay-l{display:flex;flex-direction:column;gap:7px;justify-content:center}
+#method .m2-lay-no{font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-lo)}
+#method .m2-layer[data-layer="1"] .m2-lay-no{color:var(--signal)}
+#method .m2-lay-l h4{font-family:var(--font-display);font-size:20px;font-weight:600;letter-spacing:-.025em;color:var(--ink)}
+#method .m2-lay-l p{font-size:13.5px;color:var(--ink-mid);line-height:1.6}
+#method .m2-lay-r{display:flex;flex-direction:column;gap:12px;justify-content:center}
+#method .m2-meta{display:flex;gap:10px;align-items:baseline;margin-top:4px;font-size:12.5px;color:var(--ink-mid)}
+#method .m2-meta span{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+#method .m2-conn{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 0;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--signal)}
+#method .m2-conn i{font-style:normal;font-size:13px}
+#method .m2-conn::before,#method .m2-conn::after{content:"";width:60px;height:1px;background:var(--signal-line)}
+#method .m2-conds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+#method .m2-conds.c4{grid-template-columns:repeat(4,1fr)}
+#method .m2-conds.c5{grid-template-columns:repeat(5,1fr)}
+#method .m2-cond{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px 15px;border:1px solid var(--line-soft);border-radius:12px;background:var(--paper);transition:border-color .45s var(--ease),transform .45s var(--ease),box-shadow .45s var(--ease)}
+#method .m2-cond:hover{transform:translateY(-2px);border-color:var(--line);box-shadow:var(--shadow)}
+#method .m2-cond::before{content:"";position:absolute;left:15px;right:15px;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--line-strong)}
+#method .m2-layer[data-layer="1"] .m2-cond::before{background:var(--signal)}
+#method .m2-cond span{font-family:var(--font-mono);font-size:19px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+#method .m2-cond b{font-family:var(--font-display);font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.4}
+/* 权重即字号：15 分的三项物理更大，权重差异一眼可读 */
+#method .m2-conds.c5 .m2-cond:nth-child(-n+3) span{color:var(--signal);font-size:23px}
+#method .m2-conds.c5 .m2-cond:nth-child(-n+3)::before{background:var(--signal)}
+#method .m2-conds.c5 .m2-cond:nth-child(4) span{font-size:21px}
+#method .m2-conds.c5 .m2-cond:nth-child(n+5):nth-child(-n+7) span{font-size:18px}
+#method .m2-conds.c5 .m2-cond:nth-child(n+8) span{font-size:16px}
+
+/* === 判据卡组（03 / 08） === */
+#method .m2-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#method .m2-cards.c4{grid-template-columns:repeat(4,1fr)}
+#method .m2-card{display:flex;flex-direction:column;gap:7px;padding:16px 17px;border:1px solid var(--line-soft);border-radius:14px;background:var(--surface-2);transition:border-color .45s var(--ease),background .45s var(--ease)}
+#method .m2-card:hover{border-color:var(--line);background:var(--paper)}
+#method .m2-card h4{font-family:var(--font-display);font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+#method .m2-card p{font-size:13.5px;line-height:1.75;color:var(--ink-mid)}
+
+/* === 成熟度：五行同款列表 → 横向轨道，可立项区间 M2/M3 高亮 === */
+#method .m2-ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:relative}
+#method .m2-rung{position:relative;display:flex;flex-direction:column;gap:7px;padding:15px 13px 13px;border:1px solid var(--line-soft);border-radius:12px;background:var(--paper);transition:border-color .45s var(--ease),box-shadow .45s var(--ease)}
+#method .m2-rung::before{content:"";position:absolute;left:13px;right:13px;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--line)}
+#method .m2-rung:hover{box-shadow:var(--shadow)}
+#method .m2-rung b{font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--ink-faint);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#method .m2-rung span{font-size:13px;line-height:1.65;color:var(--ink-mid)}
+#method .m2-rung em{font-style:normal;font-family:var(--font-mono);font-size:11.5px;line-height:1.55;color:var(--ink-lo)}
+/* 可立项区间 M2/M3 高亮，M0 M1 M4 退为中性 */
+#method .m2-rung:nth-child(3) b,#method .m2-rung:nth-child(4) b{color:var(--ink)}
+#method .m2-rung:nth-child(3),#method .m2-rung:nth-child(4){border-color:var(--signal-line);background:linear-gradient(180deg,rgba(0,113,227,.05),var(--paper))}
+#method .m2-rung:nth-child(3) em,#method .m2-rung:nth-child(4) em{color:var(--signal)}
+#method .m2-rung:nth-child(3)::before,#method .m2-rung:nth-child(4)::before{background:var(--signal)}
+
+/* === 04 三层来源 / 渠道 / 定义 === */
+#method .m2-tiers{display:flex;flex-direction:column;gap:8px}
+#method .m2-tier-row{display:grid;grid-template-columns:1fr 190px;gap:16px;align-items:center;padding:15px 18px;border:1px solid var(--line-soft);border-left:3px solid var(--line-strong);border-radius:0 14px 14px 0;background:var(--surface-2)}
+#method .m2-tier-row:nth-child(1){border-left-color:var(--line)}
+#method .m2-tier-row:nth-child(2){border-left-color:var(--signal)}
+#method .m2-tier-row:nth-child(3){border-left-color:var(--ink)}
+#method .m2-tier-row h4{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px}
+#method .m2-tier-row p{font-size:13.5px;line-height:1.7;color:var(--ink-mid)}
+#method .m2-tier-row em{font-style:normal;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;color:var(--ink-lo);text-align:right}
+#method .m2-tier-row:nth-child(2) em{color:var(--signal)}
+#method .m2-channels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#method .m2-ch{display:flex;flex-direction:column;gap:6px;padding:14px 15px;border:1px solid var(--line-soft);border-radius:12px;background:var(--paper);transition:border-color .45s var(--ease),transform .45s var(--ease)}
+#method .m2-ch:hover{border-color:var(--signal-line);transform:translateY(-2px)}
+#method .m2-ch b{font-size:14px;font-weight:600;color:var(--ink)}
+#method .m2-ch span{font-size:13px;line-height:1.65;color:var(--ink-mid)}
+#method .m2-defs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#method .m2-def{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2)}
+#method .m2-def span{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-lo)}
+#method .m2-def p{font-size:13.5px;line-height:1.7;color:var(--ink-mid)}
+
+/* === 05 专家 × 维度矩阵 === */
+#method .m2-roles{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+#method .m2-role{display:flex;flex-direction:column;gap:11px;padding:16px 15px;border:1px solid var(--line-soft);border-radius:14px;background:var(--surface-2);transition:border-color .45s var(--ease),background .45s var(--ease)}
+#method .m2-role:hover{border-color:var(--signal-line);background:var(--paper)}
+#method .m2-role h4{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink)}
+#method .m2-tags{display:flex;flex-wrap:wrap;gap:5px}
+#method .m2-tags span{font-size:12.5px;color:var(--ink-mid);background:var(--paper);border:1px solid var(--line-soft);border-radius:6px;padding:4px 8px;font-family:var(--font-mono);letter-spacing:.01em}
+#method .m2-tags.big{gap:8px}
+#method .m2-tags.big span{font-size:13.5px;padding:7px 12px;border-radius:8px;color:var(--night-mid);background:rgba(255,255,255,.04);border-color:var(--night-line)}
+
+/* === 06 十维权重堆叠色带 + 计算流程 === */
+#method .m2-ribbon{display:flex;gap:2px;height:76px;border-radius:12px;overflow:hidden;background:var(--surface-2)}
+#method .m2-rib{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:9px 10px;min-width:0;color:#fff;transition:filter .45s var(--ease),transform .45s var(--ease);cursor:default}
+#method .m2-rib:hover{filter:brightness(1.12)}
+#method .m2-rib b{font-family:var(--font-mono);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+#method .m2-rib em{font-style:normal;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+#method .m2-rib:nth-child(1){background:var(--signal)}
+#method .m2-rib:nth-child(2){background:#2b85e8}
+#method .m2-rib:nth-child(3){background:#4f9aee}
+#method .m2-rib:nth-child(4){background:#6faef2}
+#method .m2-rib:nth-child(5){background:#8cbdf5}
+#method .m2-rib:nth-child(6){background:#a5cbf7}
+#method .m2-rib:nth-child(7){background:#b9d6f9}
+#method .m2-rib:nth-child(8){background:#cbe2fa}
+#method .m2-rib:nth-child(9){background:#daeafc}
+#method .m2-rib:nth-child(10){background:#e6f1fd}
+#method .m2-rib:nth-child(n+6) b{color:var(--ink)}
+#method .m2-rib:nth-child(n+6) em{color:var(--ink-mid)}
+#method .m2-rib-key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-lo)}
+#method .m2-rib-key i{font-style:normal;color:var(--signal)}
+#method .m2-steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#method .m2-s4{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px 16px 16px 17px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2)}
+#method .m2-s4::after{content:"";position:absolute;right:-6px;top:50%;width:11px;height:1px;background:var(--line-strong)}
+#method .m2-s4:last-child::after{display:none}
+#method .m2-s4 span{font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--ink-lo)}
+#method .m2-s4 p{font-size:13px;line-height:1.7;color:var(--ink-mid)}
+#method .m2-s4:last-child{background:var(--paper);border-color:var(--signal-line)}
+#method .m2-s4:last-child span{color:var(--signal)}
+
+/* === 07 分档阈值标尺：横条在 0–100 轴上的位置与长度 = 该档真实分值区间 === */
+#method .m2-scale{display:flex;flex-direction:column;gap:9px;--off:104px;--tail:238px;--gap:16px;--tw:calc(100% - var(--off) - var(--tail) - var(--gap) * 2)}
+#method .m2-seg{position:relative;display:grid;grid-template-columns:var(--off) minmax(0,1fr) var(--tail);column-gap:var(--gap);align-items:center}
+#method .m2-seg::after{content:"";position:absolute;left:calc(var(--off) + var(--gap));top:50%;width:var(--tw);height:10px;transform:translateY(-50%);border-radius:999px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-soft)}
+#method .m2-seg::before{content:"";position:absolute;z-index:1;top:50%;height:10px;transform:translateY(-50%);border-radius:999px;background:var(--line)}
+#method .m2-seg:nth-child(1)::before{left:calc(var(--off) + var(--gap) + var(--tw) * .9);width:calc(var(--tw) * .1);background:var(--signal)}
+#method .m2-seg:nth-child(2)::before{left:calc(var(--off) + var(--gap) + var(--tw) * .75);width:calc(var(--tw) * .15);background:#4f9aee}
+#method .m2-seg:nth-child(3)::before{left:calc(var(--off) + var(--gap) + var(--tw) * .6);width:calc(var(--tw) * .15);background:#a5cbf7}
+#method .m2-seg:nth-child(4)::before{left:calc(var(--off) + var(--gap));width:calc(var(--tw) * .6);background:#d3d7dd}
+#method .m2-seg b{grid-column:1;position:relative;z-index:1;font-family:var(--font-mono);font-size:14.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#method .m2-seg:nth-child(1) b{color:var(--signal);font-size:16px}
+#method .m2-seg span{grid-column:3;position:relative;z-index:1;font-size:13.5px;line-height:1.5;color:var(--ink-mid)}
+#method .m2-scale-ax{position:relative;height:16px;margin-top:4px;--off:104px;--gap:16px;--tw:calc(100% - var(--off) - 238px - var(--gap) * 2);font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;color:var(--ink-faint)}
+#method .m2-scale-ax span{position:absolute;top:0;white-space:nowrap}
+#method .m2-scale-ax span:nth-child(1){left:calc(var(--off) + var(--gap));color:var(--ink-lo)}
+#method .m2-scale-ax span:nth-child(2){left:calc(var(--off) + var(--gap) + var(--tw) * .6);transform:translateX(-50%)}
+#method .m2-scale-ax span:nth-child(3){left:calc(var(--off) + var(--gap) + var(--tw) * .75);transform:translateX(-50%)}
+#method .m2-scale-ax span:nth-child(4){left:calc(var(--off) + var(--gap) + var(--tw) * .9);transform:translateX(-50%)}
+#method .m2-scale-ax span:nth-child(5){left:calc(var(--off) + var(--gap) + var(--tw));transform:translateX(-100%)}
+#method .m2-rules2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#method .m2-r2{padding:15px 17px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2)}
+#method .m2-r2 b{display:block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-lo);margin-bottom:7px}
+#method .m2-r2:last-child b{color:var(--signal)}
+#method .m2-r2 p{font-size:13.5px;line-height:1.75;color:var(--ink-mid)}
+
+/* === 08 深色面板内的组件反色 === */
+#method [data-tier="3"] .m2-sec{border-top-color:var(--night-line)}
+#method [data-tier="3"] .m2-sec-h::before{background:var(--night-signal)}
+#method [data-tier="3"] .m2-sec-t{color:var(--night-hi)}
+#method [data-tier="3"] .m2-card{background:rgba(255,255,255,.035);border-color:var(--night-line)}
+#method [data-tier="3"] .m2-card:hover{background:rgba(95,168,255,.07);border-color:rgba(95,168,255,.3)}
+#method [data-tier="3"] .m2-card h4{color:var(--night-hi)}
+#method [data-tier="3"] .m2-card p{color:var(--night-mid)}
+#method [data-tier="3"] .m2-def{background:rgba(255,255,255,.03);border-color:var(--night-line)}
+#method [data-tier="3"] .m2-def span{color:var(--night-signal)}
+#method [data-tier="3"] .m2-def p{color:var(--night-mid)}
+
+/* === 方案 A：全浅色，08 不做深色，03–07 保留卡片外框 === */
+html[data-scheme="a"] #method .m2-block[data-tier="3"]{background:var(--paper);border-color:var(--line-soft);box-shadow:var(--shadow)}
+html[data-scheme="a"] #method .m2-block[data-tier="3"] .m2-no{color:var(--ink-lo);background:var(--surface-2);border-color:var(--line)}
+html[data-scheme="a"] #method .m2-block[data-tier="3"] .m2-tier{color:var(--ink-faint)}
+html[data-scheme="a"] #method .m2-block[data-tier="3"] .m2-ht h3{color:var(--ink)}
+html[data-scheme="a"] #method .m2-block[data-tier="3"] .m2-ht p{color:var(--ink-mid)}
+html[data-scheme="a"] #method .m2-block[data-tier="3"] .m2-idx{color:var(--ink-faint)}
+html[data-scheme="a"] #method .m2-block[data-tier="3"] .m2-body{background:none}
+html[data-scheme="a"] #method [data-tier="3"] .m2-sec-h::before{background:var(--signal)}
+html[data-scheme="a"] #method [data-tier="3"] .m2-sec-t{color:var(--ink)}
+html[data-scheme="a"] #method [data-tier="3"] .m2-card{background:var(--surface-2);border-color:var(--line-soft)}
+html[data-scheme="a"] #method [data-tier="3"] .m2-card h4{color:var(--ink)}
+html[data-scheme="a"] #method [data-tier="3"] .m2-card p{color:var(--ink-mid)}
+html[data-scheme="a"] #method [data-tier="3"] .m2-def{background:var(--surface-2);border-color:var(--line-soft)}
+html[data-scheme="a"] #method [data-tier="3"] .m2-def span{color:var(--ink-lo)}
+html[data-scheme="a"] #method [data-tier="3"] .m2-def p{color:var(--ink-mid)}
+html[data-scheme="a"] #method .m2-tags.big span{color:var(--ink-mid);background:var(--paper);border-color:var(--line-soft)}
+
+/* === 方案 B（推荐）：03–07 去卡片边框，落到页面底色上做编辑部式分组 === */
+html[data-scheme="b"] #method .m2-block[data-tier="2"]{background:transparent;border-color:transparent;box-shadow:none;border-radius:0;border-left:1px solid var(--line);padding-left:26px}
+html[data-scheme="b"] #method .m2-block[data-tier="2"]:hover{box-shadow:none}
+html[data-scheme="b"] #method .m2-block[data-tier="2"] .m2-head{padding:6px 0 16px;border-bottom:1px solid var(--line-soft)}
+html[data-scheme="b"] #method .m2-block[data-tier="2"] .m2-body{padding:22px 0 30px}
+html[data-scheme="b"] #method .m2-block[data-tier="2"] .m2-no{width:34px;height:34px;font-size:12px;border-radius:10px}
+html[data-scheme="b"] #method .m2-block[data-tier="2"] .m2-ht h3{font-size:21px}
+
+/* === 方案 C：03–04 双列规格清单 + 01 主张级大字，主次对比最强（05–07 需全宽承载色带与标尺） === */
+html[data-scheme="c"] #method .m2-block[data-tier="2"]{background:transparent;border-color:transparent;box-shadow:none;border-left:1px solid var(--line);padding-left:26px}
+html[data-scheme="c"] #method .m2-block[data-tier="2"]:hover{box-shadow:none}
+html[data-scheme="c"] #method .m2-block[data-tier="2"] .m2-head{padding:6px 0 14px;border-bottom:1px solid var(--line-soft)}
+html[data-scheme="c"] #method .m2-block[data-tier="2"] .m2-body{padding:18px 0 24px}
+html[data-scheme="c"] #method .m2-block[data-tier="2"] .m2-no{width:30px;height:30px;font-size:11px;border-radius:9px}
+html[data-scheme="c"] #method .m2-block[data-tier="2"] .m2-ht h3{font-size:19px}
+html[data-scheme="c"] #method .m2-block[data-tier="2"] .m2-ht p{font-size:13px}
+html[data-scheme="c"] #method .m2-band[data-band="rules"]{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+html[data-scheme="c"] #method .m2-band[data-band="rules"] .m2-band-h{grid-column:1/-1}
+html[data-scheme="c"] #method .m2-block[data-tier="1"] .m2-ht h3{font-size:28px;letter-spacing:-.035em}
+html[data-scheme="c"] #method .m2-block[data-tier="1"] .m2-ht p{font-size:15px}
+html[data-scheme="c"] #method .m2-block[data-tier="1"] .m2-layer{padding:26px 28px}
+
+/* === 窄块自适应：方案 C 的双列与窄屏下，组件按容器宽度而非视口宽度重排 === */
+#method .m2-block{container-type:inline-size}
+@container (max-width:700px){
+  #method .m2-sec{grid-template-columns:1fr;gap:14px;padding:24px 0 26px}
+  #method .m2-sec-h{position:static}
+  #method .m2-conds,#method .m2-conds.c4{grid-template-columns:1fr 1fr}
+  #method .m2-conds.c5{grid-template-columns:repeat(3,1fr)}
+  #method .m2-cards,#method .m2-cards.c4{grid-template-columns:1fr 1fr}
+  #method .m2-channels{grid-template-columns:1fr 1fr}
+  #method .m2-roles{grid-template-columns:1fr 1fr 1fr}
+  #method .m2-ladder{grid-template-columns:1fr 1fr 1fr}
+  
+  #method .m2-steps4{grid-template-columns:1fr 1fr}
+  #method .m2-s4::after{display:none}
+  #method .m2-tier-row{grid-template-columns:1fr}
+  #method .m2-tier-row em{text-align:left}
+  #method .m2-defs{grid-template-columns:1fr}
+  #method .m2-ribbon{height:auto;flex-wrap:wrap}
+  #method .m2-rib{flex:1 1 28%}
+    #method .m2-scale{--off:88px;--tail:0px;--gap:12px}
+  #method .m2-seg{grid-template-columns:var(--off) 1fr}
+  #method .m2-seg span{grid-column:2;grid-row:2;text-align:left}
+  #method .m2-scale-ax{--off:88px;--gap:12px;--tw:calc(100% - 112px)}
+  #method .m2-rules2{grid-template-columns:1fr}
+  #method .m2-layer{grid-template-columns:1fr;gap:16px}
+}
+@container (max-width:460px){
+  #method .m2-conds,#method .m2-conds.c4,#method .m2-conds.c5,#method .m2-cards,#method .m2-cards.c4,#method .m2-channels,#method .m2-roles,#method .m2-ladder,#method .m2-steps4{grid-template-columns:1fr}
+  #method .m2-rib{flex:1 1 50%}
+}
+
+/* === 响应式 === */
+@media(max-width:900px){
+  #method .m2-layer{grid-template-columns:1fr;gap:16px}
+  #method .m2-conds,#method .m2-conds.c4,#method .m2-conds.c5{grid-template-columns:repeat(2,1fr)}
+  #method .m2-cards,#method .m2-cards.c4,#method .m2-channels,#method .m2-roles{grid-template-columns:repeat(2,1fr)}
+  #method .m2-steps4{grid-template-columns:1fr 1fr}
+  #method .m2-ladder{grid-template-columns:repeat(2,1fr)}
+  
+  #method .m2-tier-row{grid-template-columns:1fr}
+  #method .m2-tier-row em{text-align:left}
+  #method .m2-defs{grid-template-columns:1fr}
+  #method .m2-ribbon{height:auto;flex-wrap:wrap}
+  #method .m2-rib{flex:1 1 28%;min-width:0}
+  #method .m2-rules2{grid-template-columns:1fr}
+  html[data-scheme="c"] #method .m2-band[data-band="rules"]{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  #method .m2-head{padding:18px 16px;gap:12px}
+  #method .m2-body{padding:18px 16px 20px}
+  #method .m2-block[data-tier="1"]{padding:4px;border-radius:20px}
+  #method .m2-block[data-tier="1"] > *{border-radius:16px}
+  #method .m2-block[data-tier="1"] .m2-body{padding:18px 16px}
+  #method .m2-idx{display:none}
+  #method .m2-cards,#method .m2-cards.c4,#method .m2-channels,#method .m2-roles,#method .m2-conds,#method .m2-conds.c4,#method .m2-conds.c5,#method .m2-steps4,#method .m2-ladder{grid-template-columns:1fr}
+  #method .m2-rib{flex:1 1 50%}
+  html[data-scheme="b"] #method .m2-block[data-tier="2"],html[data-scheme="c"] #method .m2-block[data-tier="2"]{padding-left:14px}
+}
+
+/* === 02 推导主链 · 原样复制 variants/b-table.html（类名不变，仅加 .bt-wrap 后代作用域隔离） === */
+#method .bt-wrap{margin-top:16px}
+#method .bt-wrap > .kicker:first-child{margin-top:0}
+#method .bt-wrap .kicker{margin-top:36px;margin-bottom:12px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink-lo)}
+#method .bt-wrap .phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#method .bt-wrap .ph{padding:13px 15px;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-sm)}
+#method .bt-wrap .ph .no{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal)}
+#method .bt-wrap .ph .nm{display:block;margin-top:5px;font-family:var(--font-display);font-size:14.5px;font-weight:600}
+#method .bt-wrap .ph .rg{display:block;margin-top:2px;font-family:var(--font-mono);font-size:10px;color:var(--ink-lo)}
+#method .bt-wrap .ph .ds{display:block;margin-top:7px;font-size:11.5px;line-height:1.55;color:var(--ink-mid)}
+#method .bt-wrap .tables{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#method .bt-wrap .tblk{background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-md);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.05)}
+#method .bt-wrap .tcap{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--signal-dim);border-bottom:1px solid var(--signal-line)}
+#method .bt-wrap .tcap .no{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--signal);background:var(--paper);border:1px solid var(--signal-line);border-radius:4px;padding:2px 7px}
+#method .bt-wrap .tcap .nm{font-family:var(--font-display);font-size:15px;font-weight:600}
+#method .bt-wrap .tcap .rg{font-family:var(--font-mono);font-size:10px;color:var(--signal)}
+#method .bt-wrap .tcap .ds{flex-basis:100%;font-size:11.5px;line-height:1.55;color:var(--ink-mid)}
+#method .bt-wrap table{width:100%;border-collapse:collapse;table-layout:fixed}
+#method .bt-wrap col.c-no{width:17%}
+#method .bt-wrap col.c-in{width:14%}
+#method .bt-wrap col.c-out{width:16%}
+#method .bt-wrap col.c-drop{width:18%}
+#method .bt-wrap thead th{text-align:left;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--ink-lo);background:var(--surface-2);border-bottom:1px solid var(--line-soft);padding:8px 12px}
+#method .bt-wrap tbody td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle;font-size:12px;line-height:1.6;color:var(--ink-mid)}
+#method .bt-wrap tbody tr:last-child td{border-bottom:none}
+#method .bt-wrap tbody tr:hover td{background:var(--surface-2)}
+#method .bt-wrap .tnum{display:block;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal);font-variant-numeric:tabular-nums}
+#method .bt-wrap .tname{display:block;margin-top:3px;font-family:var(--font-display);font-size:12.5px;font-weight:600;color:var(--ink)}
+#method .bt-wrap .tin{font-family:var(--font-mono);font-size:11px;color:var(--ink-mid)}
+#method .bt-wrap .tout{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal);background:var(--signal-dim);border:1px solid var(--signal-line);border-radius:5px;padding:2px 7px}
+#method .bt-wrap .tdrop{color:var(--ink-lo)}
+@media(max-width:760px){#method .bt-wrap .phases{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+#method .bt-wrap .st{grid-template-columns:1fr;gap:4px}
+#method .bt-wrap .tblk{width:100% !important}
+#method .bt-wrap .tcap{padding:9px 12px}
+#method .bt-wrap table,#method .bt-wrap tbody,#method .bt-wrap tr,#method .bt-wrap td{display:block;width:100%}
+#method .bt-wrap thead,#method .bt-wrap colgroup{display:none}
+#method .bt-wrap tbody tr{padding:12px 14px;border-bottom:1px solid var(--line-soft)}
+#method .bt-wrap tbody tr:last-child{border-bottom:none}
+#method .bt-wrap tbody td{border:none;padding:3px 0;display:grid;grid-template-columns:76px 1fr;gap:8px;font-size:11.5px}
+#method .bt-wrap tbody td::before{content:attr(data-k);font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;color:var(--ink-lo);padding-top:2px}
+#method .bt-wrap tbody td.tno{display:block;margin-bottom:5px}
+#method .bt-wrap tbody td.tno::before{display:none}
+#method .bt-wrap .tnum{display:inline-block;margin-right:8px}
+#method .bt-wrap .tname{display:inline;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="../index.html#method">← 返回主页</a>
+  <div class="vtag">方法论 UI · 美化候选（独立预览，未合并）</div>
+  <h1>需求发现方法论 · 版式重设计</h1>
+  <p class="goal">主页方法论板块现为 8 个同构卡片：同样的白卡、同样的蓝色方块序号、同样的 11–12px 灰字，主次不分明。本页在同一份真实内容上重排版式层次，三套方案可用下方卡片切换。块 02 的十步决策表按 UC-45 保持与 b-table.html 原样一致，只美化外框。</p>
+  <p class="goal">本轮补上块内骨架：15 个 11px 灰字小标签升级为左侧段头栏（16.5px 标题 + 蓝色刻度 + 段间细线，滚动时段头吸顶），正文统一提到 13.5–14px；分档改成 0–100 真实轴上的阈值标尺，成熟度改为逐级顶边规则并只高亮可立项的 M2/M3。</p>
+
+  <nav class="scheme-bar" aria-label="版式方案切换">
+    <button class="sc" data-to="a" aria-pressed="false">
+      <span class="sc-k">Scheme A</span>
+      <span class="sc-n">编辑分层</span>
+      <span class="sc-d">全浅色。8 块分三级规格：纲领块做双壳体量、规则块降为细线分组、边界块保持浅卡。字号由 11–12px 提到 13.5px，蓝色强调从每段 60+ 处收敛到每块 1 处。</span>
+      <span class="sc-pick">点此卡切换 →</span>
+    </button>
+    <button class="sc" data-to="b" aria-pressed="true">
+      <span class="rec">推荐</span>
+      <span class="sc-k">Scheme B</span>
+      <span class="sc-n">深浅节奏</span>
+      <span class="sc-d">A 之上，把 01 核心逻辑与 08 创新判断做成同一族的深色书挡（沿用页脚 #0B0C10 + #5FA8FF），中间 03–07 去卡片边框落到页面底色；权重改堆叠色带、分档改阈值标尺、成熟度改横向轨道。</span>
+      <span class="sc-pick">点此卡切换 →</span>
+    </button>
+    <button class="sc" data-to="c" aria-pressed="false">
+      <span class="sc-k">Scheme C</span>
+      <span class="sc-n">聚焦折叠</span>
+      <span class="sc-d">B 之上，01 标题升到主张级 28px，03 与 04 并排成双列规格清单（组件按容器宽度自动重排），05–07 保持全宽单列，因为十维权重色带与分档标尺要靠整幅宽度表达占比。视线只被两处吸引：核心逻辑与十步主链，其余读作参考资料区。</span>
+      <span class="sc-pick">点此卡切换 →</span>
+    </button>
+  </nav>
+
+  <section id="method">
+    <div class="sec-head">
+      <span class="eyebrow">Methodology</span>
+      <h2>需求发现方法论</h2>
+      <p class="sub">两层判定、十步筛选、关键判据、信号来源、专家评分、分档规则、创新判断。</p>
+    </div>
+
+    <nav class="m2-map" aria-label="方法论分组跳转">
+      <span class="lead">方法论地图</span>
+      <a href="#m-core" data-map="core"><span class="dot"></span>核心逻辑</a>
+      <a href="#m-chain" data-map="chain"><span class="dot"></span>推导主链</a>
+      <a href="#m-rules" data-map="rules"><span class="dot"></span>判定规则</a>
+      <a href="#m-score" data-map="score"><span class="dot"></span>评分与分档</a>
+      <a href="#m-frontier" data-map="frontier"><span class="dot"></span>创新边界</a>
+    </nav>
+
+    <div class="method-rich">
+
+      <!-- 核心逻辑 -->
+      <div class="m2-band" data-band="core" id="m-core">
+        <div class="m2-band-h">核心逻辑<span class="cnt">两层判定</span></div>
+
+        <div class="m2-block" data-tier="1"><div class="m2-head"><span class="m2-no">1</span><div class="m2-ht"><span class="m2-tier">纲领</span><h3>核心逻辑 · 决策分两层</h3><p>第一层判定需求是否成立，第二层判定优先级与取舍。</p></div><span class="m2-idx">1 / 8</span></div><div class="m2-body"><div class="m2-layers">
+            <div class="m2-layer" data-layer="1">
+              <div class="m2-lay-l"><span class="m2-lay-no">Layer 成立判定</span><h4>是不是真机会</h4><p>三项为必要条件，任一不过不立项</p><div class="m2-meta"><span>产出</span>已验证需求</div></div>
+              <div class="m2-lay-r"><div class="m2-conds">
+                <div class="m2-cond"><b>品类前沿性</b></div>
+                <div class="m2-cond"><b>用户真实性</b></div>
+                <div class="m2-cond"><b>工程可落地性</b></div>
+              </div></div>
+            </div>
+            <div class="m2-conn"><i>↓</i><span>通过成立判定后进入优先级判定</span></div>
+            <div class="m2-layer" data-layer="2">
+              <div class="m2-lay-l"><span class="m2-lay-no">Layer 优先级判定</span><h4>先做哪一个</h4><p>五角色十维加权评分，综合分决定排序与分档</p><div class="m2-meta"><span>权重</span>十维合计 100 分</div></div>
+              <div class="m2-lay-r"><div class="m2-conds c5">
+                <div class="m2-cond"><span>15</span><b>创新程度</b></div>
+                <div class="m2-cond"><span>15</span><b>市场机会</b></div>
+                <div class="m2-cond"><span>15</span><b>痛点强度</b></div>
+                <div class="m2-cond"><span>10</span><b>趋势增长</b></div>
+                <div class="m2-cond"><span>9</span><b>技术可行</b></div>
+                <div class="m2-cond"><span>9</span><b>竞争壁垒</b></div>
+                <div class="m2-cond"><span>9</span><b>单位经济</b></div>
+                <div class="m2-cond"><span>5</span><b>战略契合</b></div>
+                <div class="m2-cond"><span>8</span><b>体验潜力</b></div>
+                <div class="m2-cond"><span>5</span><b>执行风险</b></div>
+              </div></div>
+            </div>
+          </div></div></div>
+      </div>
+
+      <!-- 推导主链 -->
+      <div class="m2-band" data-band="chain" id="m-chain">
+        <div class="m2-band-h">推导主链<span class="cnt">十步筛选</span></div>
+
+        <!-- 推导主链 · 十步收敛漏斗 -->
+        <div class="m2-block" data-tier="1"><div class="m2-head"><span class="m2-no">2</span><div class="m2-ht"><span class="m2-tier">主链</span><h3>推导主链 · 十步筛选</h3><p>从原始信号到最终优先档，十步筛选。前一步未通过不进入下一步。</p></div><span class="m2-idx">2 / 8</span></div><div class="m2-body"><p class="m2-goal">输入为公开渠道的产品信号，采集窗口限定近 12 个月，每条记录来源链接、发布日期与原文摘要。判定分两段：成立门核对需求真实性、场景成立性与工程可达性，任一不满足即淘汰或降级；排序门按五视角加权与十维评分排出先后，综合分须大于 90。判定依据与来源随需求留存，可回溯。通过两段的需求进入 TOP5，输出 PRD 与 GTM。</p><div class="bt-wrap"><div class="kicker">阶段划分</div>
+<div class="phases"><div class="ph"><span class="no">01</span><span class="nm">信号入口</span><span class="rg">STEP 01</span><span class="ds">按渠道与窗口采集，每条保留可核验来源。</span></div><div class="ph"><span class="no">02</span><span class="nm">成立门</span><span class="rg">STEP 02–07</span><span class="ds">核对真实性、场景、工程、机会窗口与来源交叉，任一不满足即淘汰或降级。</span></div><div class="ph"><span class="no">03</span><span class="nm">排序门</span><span class="rg">STEP 08–09</span><span class="ds">五视角加权与十维评分，综合分大于 90，不调整权重。</span></div><div class="ph"><span class="no">04</span><span class="nm">立项交付</span><span class="rg">STEP 10</span><span class="ds">优先功能立项，逐需求输出 PRD 与 GTM。</span></div></div><div class="tables"><div class="tblk" style="width:100%">
+    <div class="tcap"><span class="no">01</span><span class="nm">信号入口</span><span class="rg">STEP 01</span><span class="ds">按渠道与窗口采集，每条保留可核验来源。</span></div>
+    <table>
+      <colgroup><col class="c-no"><col class="c-in"><col><col class="c-out"><col class="c-drop"></colgroup>
+      <thead><tr><th>步骤</th><th>输入</th><th>判定标准</th><th>产出</th><th>不通过去向</th></tr></thead>
+      <tbody><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">01</span><span class="tname">信号采集</span></td>
+        <td class="tin" data-k="输入">公开渠道信息</td>
+        <td data-k="判定标准">覆盖电商评论、社区讨论、行业研报与竞品发布页；限近 12 个月；每条记录来源链接、发布日期、原文摘要。</td>
+        <td data-k="产出"><span class="tout">原始信号池</span></td>
+        <td class="tdrop" data-k="不通过去向">超窗或来源不可核验的剔除</td>
+      </tr></tbody>
+    </table></div><div class="tblk" style="width:94%">
+    <div class="tcap"><span class="no">02</span><span class="nm">成立门</span><span class="rg">STEP 02–07</span><span class="ds">核对真实性、场景、工程、机会窗口与来源交叉，任一不满足即淘汰或降级。</span></div>
+    <table>
+      <colgroup><col class="c-no"><col class="c-in"><col><col class="c-out"><col class="c-drop"></colgroup>
+      <thead><tr><th>步骤</th><th>输入</th><th>判定标准</th><th>产出</th><th>不通过去向</th></tr></thead>
+      <tbody><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">02</span><span class="tname">用户真实性</span></td>
+        <td class="tin" data-k="输入">原始信号池</td>
+        <td data-k="判定标准">须有可点击来源与用户原文；同一诉求需 2 个以上独立来源；剔除情绪宣泄、单点个案、参数堆叠。</td>
+        <td data-k="产出"><span class="tout">真实痛点</span></td>
+        <td class="tdrop" data-k="不通过去向">伪需求剔除</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">03</span><span class="tname">场景成立性</span></td>
+        <td class="tin" data-k="输入">真实痛点</td>
+        <td data-k="判定标准">须写明具体人群、使用环境与触发条件；抽象表述不作场景。</td>
+        <td data-k="产出"><span class="tout">可描述场景</span></td>
+        <td class="tdrop" data-k="不通过去向">抽象需求降级观察</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">04</span><span class="tname">工程可达性</span></td>
+        <td class="tin" data-k="输入">可描述场景</td>
+        <td data-k="判定标准">核对所需器件、算力、协议是否可采购；估算 BOM 增量与定价空间。</td>
+        <td data-k="产出"><span class="tout">可行方向</span></td>
+        <td class="tdrop" data-k="不通过去向">技术与成本不可行剔除</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">05</span><span class="tname">概念方向生成</span></td>
+        <td class="tin" data-k="输入">可行方向</td>
+        <td data-k="判定标准">按跨生态迁移与新交互范式生成方向；每条方向须对应已验证痛点。</td>
+        <td data-k="产出"><span class="tout">概念方向</span></td>
+        <td class="tdrop" data-k="不通过去向">无对应痛点的方向剔除</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">06</span><span class="tname">机会窗口四维</span></td>
+        <td class="tin" data-k="输入">概念方向</td>
+        <td data-k="判定标准">新颖度、场景强度、可实现度、生态推力四项同时达标，每项须有证据支撑。</td>
+        <td data-k="产出"><span class="tout">达标机会</span></td>
+        <td class="tdrop" data-k="不通过去向">窗口不成熟降级观察</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">07</span><span class="tname">多源验证</span></td>
+        <td class="tin" data-k="输入">达标机会</td>
+        <td data-k="判定标准">关键结论须 2 个以上独立来源交叉；来源按 L1 官方、L2 行业报告、L3 社区分级。</td>
+        <td data-k="产出"><span class="tout">已验证需求</span></td>
+        <td class="tdrop" data-k="不通过去向">单源降级假设</td>
+      </tr></tbody>
+    </table></div><div class="tblk" style="width:88%">
+    <div class="tcap"><span class="no">03</span><span class="nm">排序门</span><span class="rg">STEP 08–09</span><span class="ds">五视角加权与十维评分，综合分大于 90，不调整权重。</span></div>
+    <table>
+      <colgroup><col class="c-no"><col class="c-in"><col><col class="c-out"><col class="c-drop"></colgroup>
+      <thead><tr><th>步骤</th><th>输入</th><th>判定标准</th><th>产出</th><th>不通过去向</th></tr></thead>
+      <tbody><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">08</span><span class="tname">优先级排序</span></td>
+        <td class="tin" data-k="输入">已验证需求</td>
+        <td data-k="判定标准">按五视角加权与十维评分排序，得分高者进入优先集。</td>
+        <td data-k="产出"><span class="tout">优先集</span></td>
+        <td class="tdrop" data-k="不通过去向">落常规功能或观察池</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">09</span><span class="tname">综合评分</span></td>
+        <td class="tin" data-k="输入">优先集</td>
+        <td data-k="判定标准">综合分须大于 90；不足时补强证据，不调整权重。</td>
+        <td data-k="产出"><span class="tout">TOP6 优先功能</span></td>
+        <td class="tdrop" data-k="不通过去向">常规功能</td>
+      </tr></tbody>
+    </table></div><div class="tblk" style="width:82%">
+    <div class="tcap"><span class="no">04</span><span class="nm">立项交付</span><span class="rg">STEP 10</span><span class="ds">优先功能立项，逐需求输出 PRD 与 GTM。</span></div>
+    <table>
+      <colgroup><col class="c-no"><col class="c-in"><col><col class="c-out"><col class="c-drop"></colgroup>
+      <thead><tr><th>步骤</th><th>输入</th><th>判定标准</th><th>产出</th><th>不通过去向</th></tr></thead>
+      <tbody><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">10</span><span class="tname">立项交付</span></td>
+        <td class="tin" data-k="输入">TOP6 优先功能</td>
+        <td data-k="判定标准">优先功能立项，逐需求输出 PRD 与 GTM。</td>
+        <td data-k="产出"><span class="tout">TOP5</span></td>
+        <td class="tdrop" data-k="不通过去向">中优先级或观察</td>
+      </tr></tbody>
+    </table></div></div></div></div></div>
+      </div>
+
+      <!-- 判定规则 -->
+      <div class="m2-band" data-band="rules" id="m-rules">
+        <div class="m2-band-h">判定规则<span class="cnt">判据与信号来源</span></div>
+
+        <!-- 关键筛选判据 · 五道闸门 -->
+        <div class="m2-block" data-tier="2"><div class="m2-head"><span class="m2-no">3</span><div class="m2-ht"><span class="m2-tier">规则</span><h3>关键筛选环节判据</h3><p>各筛选环节的通过条件与不通过去向。</p></div><span class="m2-idx">3 / 8</span></div><div class="m2-body"><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">迁移三问</span></div><div class="m2-sec-b"><div class="m2-cards"><div class="m2-card"><h4>矛盾同构</h4><p>该概念解决的矛盾，在本品类场景是否同样存在。</p></div><div class="m2-card"><h4>承接条件</h4><p>传感、算力、供电、形态、入口是否具备。</p></div><div class="m2-card"><h4>用户代价</h4><p>价格、学习、习惯、额外设备是否小于收益。</p></div></div><div class="m2-rule"><b>通过条件</b><span>三问全部通过；不通过进入观察池。</span></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">成熟度分级</span></div><div class="m2-sec-b"><div class="m2-ladder"><div class="m2-rung"><b>M0</b><span>论文或实验室 · 论文、样机、专利</span><em>观察池，不立项</em></div><div class="m2-rung"><b>M1</b><span>概念或演示 · 概念机、展会演示、白皮书</span><em>可进候选，附迁移路径</em></div><div class="m2-rung"><b>M2</b><span>小规模产品化 · 众筹、内测、限量发售、区域上市</span><em>可进重点候选</em></div><div class="m2-rung"><b>M3</b><span>已规模化 · 正式发售、第三方评测、销量数据</span><em>可立项，须论证品类未普及</em></div><div class="m2-rung"><b>M4</b><span>品类标配 · 头部玩家均已提供</span><em>仅补基线</em></div></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">机会窗口四维</span></div><div class="m2-sec-b"><div class="m2-cards c4"><div class="m2-card"><h4>新颖度</h4><p>品类头部是否已存在同类。</p></div><div class="m2-card"><h4>场景强度</h4><p>是否高频、痛点是否严重、用户是否已付代价。</p></div><div class="m2-card"><h4>可实现度</h4><p>器件、算法、协议是否可获取，成本是否在价格带内。</p></div><div class="m2-card"><h4>生态推力</h4><p>相邻行业是否已有实现、标准或供应链推进。</p></div></div><div class="m2-rule"><b>通过条件</b><span>四维同时成立；不成立进入观察池。</span></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">多源验证</span></div><div class="m2-sec-b"><p class="m2-note">五类来源交叉：市场声音、竞品验证、行业验证、生态验证、用户声音。每条需求不少于 2 个独立来源，不足退回补采。</p></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">误判排除</span></div><div class="m2-sec-b"><p class="m2-note">以下情形直接淘汰：竞品平移（M4 立项）、热词包装且无场景与承接条件、场景错位、单源立项、超期数据论证趋势、可行性无器件与成本依据。</p></div></div></div></div>
+
+        <!-- 数据源差异化配置 · 左文右卡 -->
+        <div class="m2-block" data-tier="2"><div class="m2-head"><span class="m2-no">4</span><div class="m2-ht"><span class="m2-tier">规则</span><h3>信号来源与渠道</h3><p>三层来源、六类渠道、信源分级与采集窗口。</p></div><span class="m2-idx">4 / 8</span></div><div class="m2-body"><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">三层信号来源</span></div><div class="m2-sec-b"><div class="m2-tiers"><div class="m2-tier-row"><div><h4>品类演进</h4><p>头部与跨界玩家近 12 个月的功能发布、迭代节奏、专利、招聘方向</p></div><em>品类内升级需求</em></div><div class="m2-tier-row"><div><h4>相邻生态</h4><p>相邻行业已提出的新概念、新交互、新联动</p></div><em>前沿需求主来源</em></div><div class="m2-tier-row"><div><h4>用户创造</h4><p>用户自行改造、非预期用法、社区提案、用户自造概念</p></div><em>验证需求真实性</em></div></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">六类渠道</span></div><div class="m2-sec-b"><div class="m2-channels"><div class="m2-ch"><b>用户声音</b><span>海外 Amazon、Reddit、Trustpilot；国内 京东、天猫、知乎、小红书</span></div><div class="m2-ch"><b>竞品验证</b><span>厂商发布、专业评测</span></div><div class="m2-ch"><b>行业验证</b><span>行业报告、研究机构</span></div><div class="m2-ch"><b>趋势信号</b><span>搜索指数、社媒热度、销量数据</span></div><div class="m2-ch"><b>生态概念</b><span>车机、XR、机器人、健康传感领域的发布会、开发者文档、标准草案</span></div><div class="m2-ch"><b>跨行业参照</b><span>成熟行业案例</span></div></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">信源分级与采集窗口</span></div><div class="m2-sec-b"><div class="m2-defs"><div class="m2-def"><span>信源分级</span><p>一级 官方与产品；二级 专业媒体与行业研究；三级 用户评价与社区</p></div><div class="m2-def"><span>采集窗口</span><p>近 12 个月，按当前日期动态回推</p></div></div></div></div></div></div>
+      </div>
+
+      <!-- 评分与分档 -->
+      <div class="m2-band" data-band="score" id="m-score">
+        <div class="m2-band-h">评分与分档<span class="cnt">评审 · 算法 · 门槛</span></div>
+
+        <!-- 市场验证闭环 · 左卡右文 -->
+        <div class="m2-block" data-tier="2"><div class="m2-head"><span class="m2-no">5</span><div class="m2-ht"><span class="m2-tier">规则</span><h3>专家评审分工</h3><p>五位专家只评负责维度，同一维度多角色评分取平均。</p></div><span class="m2-idx">5 / 8</span></div><div class="m2-body"><div class="m2-roles"><div class="m2-role"><h4>产品</h4><div class="m2-tags"><span>技术可行</span><span>体验潜力</span><span>竞争壁垒</span><span>战略契合</span></div></div><div class="m2-role"><h4>市场投资</h4><div class="m2-tags"><span>市场机会</span><span>趋势增长</span><span>竞争壁垒</span><span>单位经济</span></div></div><div class="m2-role"><h4>用户</h4><div class="m2-tags"><span>痛点强度</span><span>体验潜力</span></div></div><div class="m2-role"><h4>硬件</h4><div class="m2-tags"><span>技术可行</span><span>执行风险</span></div></div><div class="m2-role"><h4>创新</h4><div class="m2-tags"><span>创新程度</span></div></div></div><div class="m2-rule"><b>打分范围</b><span>每位专家只对自己负责的维度打 0 至 10 分。</span></div></div></div>
+
+        <!-- 10 维权重环 + 权重条 -->
+        <div class="m2-block" data-tier="2"><div class="m2-head"><span class="m2-no">6</span><div class="m2-ht"><span class="m2-tier">规则</span><h3>综合分算法</h3><p>十维加权，综合分满分 100。</p></div><span class="m2-idx">6 / 8</span></div><div class="m2-body"><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">十维权重 · 色带宽度即权重</span></div><div class="m2-sec-b"><div class="m2-ribbon"><div class="m2-rib" style="flex-grow:15" title="创新程度 15 分"><em>创新程度</em><b>15</b></div><div class="m2-rib" style="flex-grow:15" title="市场机会 15 分"><em>市场机会</em><b>15</b></div><div class="m2-rib" style="flex-grow:15" title="痛点强度 15 分"><em>痛点强度</em><b>15</b></div><div class="m2-rib" style="flex-grow:10" title="趋势增长 10 分"><em>趋势增长</em><b>10</b></div><div class="m2-rib" style="flex-grow:9" title="技术可行 9 分"><em>技术可行</em><b>9</b></div><div class="m2-rib" style="flex-grow:9" title="竞争壁垒 9 分"><em>竞争壁垒</em><b>9</b></div><div class="m2-rib" style="flex-grow:9" title="单位经济 9 分"><em>单位经济</em><b>9</b></div><div class="m2-rib" style="flex-grow:8" title="体验潜力 8 分"><em>体验潜力</em><b>8</b></div><div class="m2-rib" style="flex-grow:5" title="战略契合 5 分"><em>战略契合</em><b>5</b></div><div class="m2-rib" style="flex-grow:5" title="执行风险 5 分"><em>执行风险</em><b>5</b></div></div><div class="m2-rib-key"><span>合计 <i>100</i> 分</span><span>权重前三 <i>创新程度 · 市场机会 · 痛点强度</i></span><span>色带越深权重越高</span></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">计算步骤</span></div><div class="m2-sec-b"><div class="m2-steps4"><div class="m2-s4"><span>步 1</span><p>维度得分：该维度负责专家打分的平均值，单专家维度即其本人打分。</p></div><div class="m2-s4"><span>步 2</span><p>维度贡献：维度得分 × 维度权重。</p></div><div class="m2-s4"><span>步 3</span><p>综合分：维度贡献之和 ÷ 总权重 × 100，满分 100。</p></div><div class="m2-s4"><span>算例</span><p>技术可行由产品、硬件评分 7、9，维度得分 8.0，贡献 8.0 × 9 = 72；十维均 8 分时综合分 80.0。</p></div></div></div></div></div></div>
+
+        <!-- 创新判据 · 三问 -->
+        <div class="m2-block" data-tier="2"><div class="m2-head"><span class="m2-no">7</span><div class="m2-ht"><span class="m2-tier">规则</span><h3>最终分档与硬规则</h3><p>综合分决定分档，附加降级与一票否决独立生效。</p></div><span class="m2-idx">7 / 8</span></div><div class="m2-body"><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">分档 · 横条位置即分值区间</span></div><div class="m2-sec-b"><div class="m2-scale"><div class="m2-seg"><b>90 以上</b><span>进入优先档，固定 6 个</span></div><div class="m2-seg"><b>75 – 90</b><span>进入功能需求清单</span></div><div class="m2-seg"><b>60 – 75</b><span>观察池</span></div><div class="m2-seg"><b>60 以下</b><span>不录入</span></div></div><div class="m2-scale-ax"><span>综合分 0</span><span>60</span><span>75</span><span>90</span><span>100</span></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">附加降级与一票否决</span></div><div class="m2-sec-b"><div class="m2-rules2"><div class="m2-r2"><b>附加降级</b><p>多源验证不全、前沿信号不足 2 条、已属品类标配、硬件否决。</p></div><div class="m2-r2"><b>一票否决</b><p>关键器件无可采购路径；物理约束下体验不可接受；存在不可绕过合规障碍。</p></div></div></div></div></div></div>
+      </div>
+
+      <!-- 创新边界 -->
+      <div class="m2-band" data-band="frontier" id="m-frontier">
+        <div class="m2-band-h">创新边界<span class="cnt">判据与输出</span></div>
+
+        <!-- 证据规范与红线 -->
+        <div class="m2-block" data-tier="3"><div class="m2-head"><span class="m2-no">8</span><div class="m2-ht"><span class="m2-tier">边界</span><h3>创新判断</h3><p>创新判断依据用户价值增量。</p></div><span class="m2-idx">8 / 8</span></div><div class="m2-body"><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">三判据 · 须同时成立</span></div><div class="m2-sec-b"><div class="m2-cards"><div class="m2-card"><h4>人群具体</h4><p>服务人群具体，不接受泛称。</p></div><div class="m2-card"><h4>规模可核实</h4><p>人群规模可核实，排除小众圈层。</p></div><div class="m2-card"><h4>场景或机制</h4><p>解锁此前不成立的场景，或改变关键机制。</p></div></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">非创新</span></div><div class="m2-sec-b"><div class="m2-tags big"><span>已有功能参数提升</span><span>已有功能更换载体或入口</span><span>内部流程统一与优化</span></div></div></div><div class="m2-sec"><div class="m2-sec-h"><span class="m2-sec-t">输出物</span></div><div class="m2-sec-b"><div class="m2-defs"><div class="m2-def"><span>网页报告</span><p>需求分析、功能清单、证据来源，单文件交付</p></div><div class="m2-def"><span>产品需求文档</span><p>背景、用户、场景、方案、指标、风险、排期、评分、证据</p></div><div class="m2-def"><span>商业落地策略</span><p>市场测算、目标客户、定价、渠道、节奏、营销、指标、风险、首批、北极星</p></div><div class="m2-def"><span>数据驱动</span><p>更换公司仅替换数据文件，界面样式不变</p></div></div></div></div></div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="ft">合并目标：../index.html 的 #method 区块（当前主页未被改动）· 回滚锚点 backup/method-ui-20261109</div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement,btns=[].slice.call(document.querySelectorAll('.sc')),KEY='method-ui-scheme';
+  function apply(s){
+    if(s!=='a'&&s!=='b'&&s!=='c') s='b';
+    root.setAttribute('data-scheme',s);
+    btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.to===s?'true':'false')});
+    try{localStorage.setItem(KEY,s)}catch(e){}
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.to)})});
+  var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+  apply(saved||'b');
+
+  // 地图高亮：只切换标签样式，不控制任何内容的显隐（不依赖渐显，避免超高容器留白）
+  var links=[].slice.call(document.querySelectorAll('.m2-map a')),map={};
+  links.forEach(function(a){map[a.dataset.map]=a});
+  var bands=[].slice.call(document.querySelectorAll('.m2-band'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var b=e.target.getAttribute('data-band');
+        if(!map[b]) return;
+        if(e.isIntersecting){links.forEach(function(l){l.classList.remove('on')});map[b].classList.add('on')}
+      })
+    },{threshold:0,rootMargin:'-12% 0px -70% 0px'});
+    bands.forEach(function(b){io.observe(b)});
+  }
+  if(!links.some(function(l){return l.classList.contains('on')})) links[0].classList.add('on');
+})();
+</script>
+</body>
+</html>

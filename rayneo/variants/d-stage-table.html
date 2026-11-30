@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>十步收敛漏斗 · 候选版本 D · 阶段卡 + 竖向决策表</title><style>
+:root{--paper:#FFFFFF;--surface:#F5F5F7;--surface-2:#FBFBFD;--ink:#1D1D1F;--ink-mid:#515154;--ink-lo:#86868B;--ink-faint:#A1A1A6;--line:#D2D2D7;--line-soft:#E8E8ED;--line-strong:#B8B8BE;--signal:#0071E3;--signal-dim:rgba(0,113,227,.06);--signal-line:rgba(0,113,227,.28);--font-display:"Manrope","Noto Sans SC",sans-serif;--font-body:"Manrope","Noto Sans SC",sans-serif;--font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;--r-sm:12px;--r-md:18px;--r-lg:22px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1120px;margin:0 auto;padding:48px 32px 80px}
+.back{display:inline-block;font-family:var(--font-mono);font-size:11px;color:var(--signal);margin-bottom:28px;text-decoration:none}
+.vtag{display:inline-block;font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--signal);background:var(--paper);border:1px solid var(--signal-line);border-radius:5px;padding:4px 10px;margin-bottom:16px}
+h1{font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.2}
+.goal{margin-top:12px;max-width:78ch;font-size:14.5px;line-height:1.75;color:var(--ink-mid)}
+.kicker{margin-top:36px;margin-bottom:12px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink-lo)}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ph{padding:13px 15px;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-sm)}
+.ph .no{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal)}
+.ph .nm{display:block;margin-top:5px;font-family:var(--font-display);font-size:14.5px;font-weight:600}
+.ph .rg{display:block;margin-top:2px;font-family:var(--font-mono);font-size:10px;color:var(--ink-lo)}
+.ph .ds{display:block;margin-top:7px;font-size:11.5px;line-height:1.55;color:var(--ink-mid)}
+.body{margin-top:36px}
+.ft{margin-top:32px;padding-top:16px;border-top:1px solid var(--line-soft);font-family:var(--font-mono);font-size:10.5px;color:var(--ink-lo)}
+@media(max-width:760px){.page{padding:28px 16px 60px}.phases{grid-template-columns:1fr 1fr}h1{font-size:24px}}
+
+.standards{display:flex;flex-direction:column;gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:var(--r-sm);overflow:hidden}
+.st{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:11px 15px;background:var(--paper)}
+.st .sk{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal);padding-top:2px}
+.st .sv{font-size:12.5px;line-height:1.7;color:var(--ink-mid)}
+.stages{margin-top:8px}
+.legend{position:sticky;top:0;z-index:20;width:100%;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-sm);box-shadow:0 6px 18px rgba(0,0,0,.07);overflow:hidden;margin-bottom:14px}
+.lg{display:grid;grid-template-columns:128px 1fr;gap:14px;padding:7px 15px;border-bottom:1px solid var(--line-soft);font-size:11.5px;line-height:1.5}
+.lg:last-child{border-bottom:none}
+.lg b{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--signal);letter-spacing:.03em}
+.lg span{color:var(--ink-lo)}
+.stage{margin-top:14px;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-lg);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03),0 8px 26px rgba(0,0,0,.05)}
+.shd{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:15px 22px;background:var(--signal-dim);border-bottom:1px solid var(--signal-line)}
+.shd .sno{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal);background:var(--paper);border:1px solid var(--signal-line);border-radius:5px;padding:3px 9px}
+.shd .snm{font-family:var(--font-display);font-size:17px;font-weight:600;letter-spacing:-.02em}
+.shd .srg{font-family:var(--font-mono);font-size:10.5px;color:var(--signal)}
+.shd .sds{flex-basis:100%;font-size:12px;line-height:1.6;color:var(--ink-mid)}
+.sitem{padding:14px 22px;border-top:1px solid var(--line-soft)}
+.sitem:first-of-type{border-top:none}
+.sh{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+.sh .num{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal);font-variant-numeric:tabular-nums}
+.sh .nm{font-family:var(--font-display);font-size:15px;font-weight:600}
+.vr{display:grid;grid-template-columns:18px 1fr;gap:12px;padding:4px 0;align-items:start}
+.vr .sym{font-family:var(--font-mono);font-size:12px;color:var(--line-strong);text-align:center;padding-top:2px}
+.vr .val{font-size:12.5px;line-height:1.7;color:var(--ink-mid)}
+.vr.v-in .val{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-lo)}
+.vr.v-out .sym{color:var(--signal)}
+.vr.v-out .badge{display:inline-block;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--signal);background:var(--signal-dim);border:1px solid var(--signal-line);border-radius:5px;padding:2px 9px}
+.vr.v-drop .val{color:var(--ink-lo);font-size:11.5px}
+@media(max-width:760px){.st{grid-template-columns:1fr;gap:4px}.lg{grid-template-columns:96px 1fr;gap:8px;padding:6px 10px;font-size:10.5px}.shd,.sitem{padding-left:14px;padding-right:14px}}
+</style></head><body><div class="page"><a class="back" href="index.html">← 返回候选版本索引</a>
+<div class="vtag">候选版本 D · 阶段卡 + 竖向决策表</div>
+<h1>十步收敛漏斗</h1>
+<p class="goal">输入为公开渠道的产品信号，采集窗口限定近 12 个月，每条记录来源链接、发布日期与原文摘要。判定分两段：成立门核对需求真实性、场景成立性与工程可达性，任一不满足即淘汰或降级；排序门按五视角加权与十维评分排出先后，综合分须大于 90。判定依据与来源随需求留存，可回溯。通过两段的需求进入 TOP5，输出 PRD 与 GTM。</p><div class="kicker">判定标准</div><div class="standards"><div class="st"><span class="sk">成立门</span><span class="sv">真实性须有可点击来源与用户原文，同一诉求需 2 个以上独立来源；场景须写明具体人群、使用环境与触发条件；工程须核对器件、算力、协议可采购，并估算 BOM 增量与定价空间。</span></div><div class="st"><span class="sk">排序门</span><span class="sv">五视角加权与十维评分，综合分须大于 90。分数不足时补强证据，不调整权重。</span></div><div class="st"><span class="sk">留痕</span><span class="sv">每条信号与判定保留来源链接、日期、摘要；来源按 L1 官方、L2 行业报告、L3 社区分级，全程可回溯。</span></div></div>
+<div class="kicker">阶段划分</div>
+<div class="phases"><div class="ph"><span class="no">01</span><span class="nm">信号入口</span><span class="rg">STEP 01</span><span class="ds">按渠道与窗口采集，每条保留可核验来源。</span></div><div class="ph"><span class="no">02</span><span class="nm">成立门</span><span class="rg">STEP 02–07</span><span class="ds">核对真实性、场景、工程、机会窗口与来源交叉，任一不满足即淘汰或降级。</span></div><div class="ph"><span class="no">03</span><span class="nm">排序门</span><span class="rg">STEP 08–09</span><span class="ds">五视角加权与十维评分，综合分大于 90，不调整权重。</span></div><div class="ph"><span class="no">04</span><span class="nm">立项交付</span><span class="rg">STEP 10</span><span class="ds">优先功能立项，逐需求输出 PRD 与 GTM。</span></div></div><div class="body"><div class="stages"><div class="legend">
+  <div class="lg"><b>← 输入</b><span>上一步的产出，本步待判定对象</span></div>
+  <div class="lg"><b>▸ 判定标准</b><span>本步依据的规则、证据与留痕要求</span></div>
+  <div class="lg"><b>→ 产出</b><span>通过判定后得到的对象，作为下一步输入</span></div>
+  <div class="lg"><b>× 不通过去向</b><span>未通过判定时的处置</span></div>
+</div><div class="stage" style="width:100%">
+    <div class="shd"><span class="sno">01</span><span class="snm">信号入口</span><span class="srg">STEP 01</span><span class="sds">按渠道与窗口采集，每条保留可核验来源。</span></div>
+    <div class="sitem"><div class="sh"><span class="num">01</span><span class="nm">信号采集</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">公开渠道信息</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">覆盖电商评论、社区讨论、行业研报与竞品发布页；限近 12 个月；每条记录来源链接、发布日期、原文摘要。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">原始信号池</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">超窗或来源不可核验的剔除</span></div>
+    </div>
+  </div><div class="stage" style="width:96%">
+    <div class="shd"><span class="sno">02</span><span class="snm">成立门</span><span class="srg">STEP 02–07</span><span class="sds">核对真实性、场景、工程、机会窗口与来源交叉，任一不满足即淘汰或降级。</span></div>
+    <div class="sitem"><div class="sh"><span class="num">02</span><span class="nm">用户真实性</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">原始信号池</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">须有可点击来源与用户原文；同一诉求需 2 个以上独立来源；剔除情绪宣泄、单点个案、参数堆叠。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">真实痛点</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">伪需求剔除</span></div>
+    </div><div class="sitem"><div class="sh"><span class="num">03</span><span class="nm">场景成立性</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">真实痛点</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">须写明具体人群、使用环境与触发条件；抽象表述不作场景。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">可描述场景</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">抽象需求降级观察</span></div>
+    </div><div class="sitem"><div class="sh"><span class="num">04</span><span class="nm">工程可达性</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">可描述场景</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">核对所需器件、算力、协议是否可采购；估算 BOM 增量与定价空间。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">可行方向</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">技术与成本不可行剔除</span></div>
+    </div><div class="sitem"><div class="sh"><span class="num">05</span><span class="nm">概念方向生成</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">可行方向</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">按跨生态迁移与新交互范式生成方向；每条方向须对应已验证痛点。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">概念方向</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">无对应痛点的方向剔除</span></div>
+    </div><div class="sitem"><div class="sh"><span class="num">06</span><span class="nm">机会窗口四维</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">概念方向</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">新颖度、场景强度、可实现度、生态推力四项同时达标，每项须有证据支撑。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">达标机会</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">窗口不成熟降级观察</span></div>
+    </div><div class="sitem"><div class="sh"><span class="num">07</span><span class="nm">多源验证</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">达标机会</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">关键结论须 2 个以上独立来源交叉；来源按 L1 官方、L2 行业报告、L3 社区分级。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">已验证需求</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">单源降级假设</span></div>
+    </div>
+  </div><div class="stage" style="width:92%">
+    <div class="shd"><span class="sno">03</span><span class="snm">排序门</span><span class="srg">STEP 08–09</span><span class="sds">五视角加权与十维评分，综合分大于 90，不调整权重。</span></div>
+    <div class="sitem"><div class="sh"><span class="num">08</span><span class="nm">优先级排序</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">已验证需求</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">按五视角加权与十维评分排序，得分高者进入优先集。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">优先集</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">落常规功能或观察池</span></div>
+    </div><div class="sitem"><div class="sh"><span class="num">09</span><span class="nm">综合评分</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">优先集</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">综合分须大于 90；不足时补强证据，不调整权重。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">TOP6 优先功能</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">常规功能</span></div>
+    </div>
+  </div><div class="stage" style="width:88%">
+    <div class="shd"><span class="sno">04</span><span class="snm">立项交付</span><span class="srg">STEP 10</span><span class="sds">优先功能立项，逐需求输出 PRD 与 GTM。</span></div>
+    <div class="sitem"><div class="sh"><span class="num">10</span><span class="nm">立项交付</span></div>
+      <div class="vr v-in"><span class="sym">←</span><span class="val">TOP6 优先功能</span></div>
+      <div class="vr v-std"><span class="sym">▸</span><span class="val">优先功能立项，逐需求输出 PRD 与 GTM。</span></div>
+      <div class="vr v-out"><span class="sym">→</span><span class="val"><span class="badge">TOP5</span></span></div>
+      <div class="vr v-drop"><span class="sym">×</span><span class="val">中优先级或观察</span></div>
+    </div>
+  </div></div></div><div class="ft">文案按判定标准重写，核验通过后合并到主页。</div></div></body></html>

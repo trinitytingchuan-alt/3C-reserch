@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>十步收敛漏斗 · 候选版本 B · 决策表 · 已按反馈修订</title><style>
+:root{--paper:#FFFFFF;--surface:#F5F5F7;--surface-2:#FBFBFD;--ink:#1D1D1F;--ink-mid:#515154;--ink-lo:#86868B;--ink-faint:#A1A1A6;--line:#D2D2D7;--line-soft:#E8E8ED;--line-strong:#B8B8BE;--signal:#0071E3;--signal-dim:rgba(0,113,227,.06);--signal-line:rgba(0,113,227,.28);--font-display:"Manrope","Noto Sans SC",sans-serif;--font-body:"Manrope","Noto Sans SC",sans-serif;--font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;--r-sm:12px;--r-md:18px;--r-lg:22px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1120px;margin:0 auto;padding:48px 32px 80px}
+.back{display:inline-block;font-family:var(--font-mono);font-size:11px;color:var(--signal);margin-bottom:28px;text-decoration:none}
+.vtag{display:inline-block;font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--signal);background:var(--paper);border:1px solid var(--signal-line);border-radius:5px;padding:4px 10px;margin-bottom:16px}
+h1{font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.2}
+.goal{margin-top:12px;max-width:78ch;font-size:14.5px;line-height:1.75;color:var(--ink-mid)}
+.kicker{margin-top:36px;margin-bottom:12px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink-lo)}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ph{padding:13px 15px;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-sm)}
+.ph .no{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal)}
+.ph .nm{display:block;margin-top:5px;font-family:var(--font-display);font-size:14.5px;font-weight:600}
+.ph .rg{display:block;margin-top:2px;font-family:var(--font-mono);font-size:10px;color:var(--ink-lo)}
+.ph .ds{display:block;margin-top:7px;font-size:11.5px;line-height:1.55;color:var(--ink-mid)}
+.body{margin-top:36px}
+.ft{margin-top:32px;padding-top:16px;border-top:1px solid var(--line-soft);font-family:var(--font-mono);font-size:10.5px;color:var(--ink-lo)}
+@media(max-width:760px){.page{padding:28px 16px 60px}.phases{grid-template-columns:1fr 1fr}h1{font-size:24px}}
+
+.standards{display:flex;flex-direction:column;gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:var(--r-sm);overflow:hidden}
+.st{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:11px 15px;background:var(--paper)}
+.st .sk{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal);padding-top:2px}
+.st .sv{font-size:12.5px;line-height:1.7;color:var(--ink-mid)}
+.tables{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tblk{background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-md);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.05)}
+.tcap{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;padding:10px 16px;background:var(--signal-dim);border-bottom:1px solid var(--signal-line)}
+.tcap .no{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--signal);background:var(--paper);border:1px solid var(--signal-line);border-radius:4px;padding:2px 7px}
+.tcap .nm{font-family:var(--font-display);font-size:15px;font-weight:600}
+.tcap .rg{font-family:var(--font-mono);font-size:10px;color:var(--signal)}
+.tcap .ds{flex-basis:100%;font-size:11.5px;line-height:1.55;color:var(--ink-mid)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+col.c-no{width:17%}col.c-in{width:14%}col.c-out{width:16%}col.c-drop{width:18%}
+thead th{text-align:left;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--ink-lo);background:var(--surface-2);border-bottom:1px solid var(--line-soft);padding:8px 12px}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle;font-size:12px;line-height:1.6;color:var(--ink-mid)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface-2)}
+.tnum{display:block;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal);font-variant-numeric:tabular-nums}
+.tname{display:block;margin-top:3px;font-family:var(--font-display);font-size:12.5px;font-weight:600;color:var(--ink)}
+.tin{font-family:var(--font-mono);font-size:11px;color:var(--ink-mid)}
+.tout{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal);background:var(--signal-dim);border:1px solid var(--signal-line);border-radius:5px;padding:2px 7px}
+.tdrop{color:var(--ink-lo)}
+@media(max-width:760px){.st{grid-template-columns:1fr;gap:4px}.tblk{width:100% !important}.tcap{padding:9px 12px}table,tbody,tr,td{display:block;width:100%}thead,colgroup{display:none}tbody tr{padding:12px 14px;border-bottom:1px solid var(--line-soft)}tbody tr:last-child{border-bottom:none}tbody td{border:none;padding:3px 0;display:grid;grid-template-columns:76px 1fr;gap:8px;font-size:11.5px}tbody td::before{content:attr(data-k);font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;color:var(--ink-lo);padding-top:2px}tbody td.tno{display:block;margin-bottom:5px}tbody td.tno::before{display:none}.tnum{display:inline-block;margin-right:8px}.tname{display:inline;font-size:13px}}
+</style></head><body><div class="page"><a class="back" href="index.html">← 返回候选版本索引</a>
+<div class="vtag">候选版本 B · 决策表 · 已按反馈修订</div>
+<h1>十步收敛漏斗</h1>
+<p class="goal">输入为公开渠道的产品信号，采集窗口限定近 12 个月，每条记录来源链接、发布日期与原文摘要。判定分两段：成立门核对需求真实性、场景成立性与工程可达性，任一不满足即淘汰或降级；排序门按五视角加权与十维评分排出先后，综合分须大于 90。判定依据与来源随需求留存，可回溯。通过两段的需求进入 TOP5，输出 PRD 与 GTM。</p>
+<div class="kicker">阶段划分</div>
+<div class="phases"><div class="ph"><span class="no">01</span><span class="nm">信号入口</span><span class="rg">STEP 01</span><span class="ds">按渠道与窗口采集，每条保留可核验来源。</span></div><div class="ph"><span class="no">02</span><span class="nm">成立门</span><span class="rg">STEP 02–07</span><span class="ds">核对真实性、场景、工程、机会窗口与来源交叉，任一不满足即淘汰或降级。</span></div><div class="ph"><span class="no">03</span><span class="nm">排序门</span><span class="rg">STEP 08–09</span><span class="ds">五视角加权与十维评分，综合分大于 90，不调整权重。</span></div><div class="ph"><span class="no">04</span><span class="nm">立项交付</span><span class="rg">STEP 10</span><span class="ds">优先功能立项，逐需求输出 PRD 与 GTM。</span></div></div><div class="body"><div class="tables"><div class="tblk" style="width:100%">
+    <div class="tcap"><span class="no">01</span><span class="nm">信号入口</span><span class="rg">STEP 01</span><span class="ds">按渠道与窗口采集，每条保留可核验来源。</span></div>
+    <table>
+      <colgroup><col class="c-no"><col class="c-in"><col><col class="c-out"><col class="c-drop"></colgroup>
+      <thead><tr><th>步骤</th><th>输入</th><th>判定标准</th><th>产出</th><th>不通过去向</th></tr></thead>
+      <tbody><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">01</span><span class="tname">信号采集</span></td>
+        <td class="tin" data-k="输入">公开渠道信息</td>
+        <td data-k="判定标准">覆盖电商评论、社区讨论、行业研报与竞品发布页；限近 12 个月；每条记录来源链接、发布日期、原文摘要。</td>
+        <td data-k="产出"><span class="tout">原始信号池</span></td>
+        <td class="tdrop" data-k="不通过去向">超窗或来源不可核验的剔除</td>
+      </tr></tbody>
+    </table></div><div class="tblk" style="width:94%">
+    <div class="tcap"><span class="no">02</span><span class="nm">成立门</span><span class="rg">STEP 02–07</span><span class="ds">核对真实性、场景、工程、机会窗口与来源交叉，任一不满足即淘汰或降级。</span></div>
+    <table>
+      <colgroup><col class="c-no"><col class="c-in"><col><col class="c-out"><col class="c-drop"></colgroup>
+      <thead><tr><th>步骤</th><th>输入</th><th>判定标准</th><th>产出</th><th>不通过去向</th></tr></thead>
+      <tbody><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">02</span><span class="tname">用户真实性</span></td>
+        <td class="tin" data-k="输入">原始信号池</td>
+        <td data-k="判定标准">须有可点击来源与用户原文；同一诉求需 2 个以上独立来源；剔除情绪宣泄、单点个案、参数堆叠。</td>
+        <td data-k="产出"><span class="tout">真实痛点</span></td>
+        <td class="tdrop" data-k="不通过去向">伪需求剔除</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">03</span><span class="tname">场景成立性</span></td>
+        <td class="tin" data-k="输入">真实痛点</td>
+        <td data-k="判定标准">须写明具体人群、使用环境与触发条件；抽象表述不作场景。</td>
+        <td data-k="产出"><span class="tout">可描述场景</span></td>
+        <td class="tdrop" data-k="不通过去向">抽象需求降级观察</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">04</span><span class="tname">工程可达性</span></td>
+        <td class="tin" data-k="输入">可描述场景</td>
+        <td data-k="判定标准">核对所需器件、算力、协议是否可采购；估算 BOM 增量与定价空间。</td>
+        <td data-k="产出"><span class="tout">可行方向</span></td>
+        <td class="tdrop" data-k="不通过去向">技术与成本不可行剔除</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">05</span><span class="tname">概念方向生成</span></td>
+        <td class="tin" data-k="输入">可行方向</td>
+        <td data-k="判定标准">按跨生态迁移与新交互范式生成方向；每条方向须对应已验证痛点。</td>
+        <td data-k="产出"><span class="tout">概念方向</span></td>
+        <td class="tdrop" data-k="不通过去向">无对应痛点的方向剔除</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">06</span><span class="tname">机会窗口四维</span></td>
+        <td class="tin" data-k="输入">概念方向</td>
+        <td data-k="判定标准">新颖度、场景强度、可实现度、生态推力四项同时达标，每项须有证据支撑。</td>
+        <td data-k="产出"><span class="tout">达标机会</span></td>
+        <td class="tdrop" data-k="不通过去向">窗口不成熟降级观察</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">07</span><span class="tname">多源验证</span></td>
+        <td class="tin" data-k="输入">达标机会</td>
+        <td data-k="判定标准">关键结论须 2 个以上独立来源交叉；来源按 L1 官方、L2 行业报告、L3 社区分级。</td>
+        <td data-k="产出"><span class="tout">已验证需求</span></td>
+        <td class="tdrop" data-k="不通过去向">单源降级假设</td>
+      </tr></tbody>
+    </table></div><div class="tblk" style="width:88%">
+    <div class="tcap"><span class="no">03</span><span class="nm">排序门</span><span class="rg">STEP 08–09</span><span class="ds">五视角加权与十维评分，综合分大于 90，不调整权重。</span></div>
+    <table>
+      <colgroup><col class="c-no"><col class="c-in"><col><col class="c-out"><col class="c-drop"></colgroup>
+      <thead><tr><th>步骤</th><th>输入</th><th>判定标准</th><th>产出</th><th>不通过去向</th></tr></thead>
+      <tbody><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">08</span><span class="tname">优先级排序</span></td>
+        <td class="tin" data-k="输入">已验证需求</td>
+        <td data-k="判定标准">按五视角加权与十维评分排序，得分高者进入优先集。</td>
+        <td data-k="产出"><span class="tout">优先集</span></td>
+        <td class="tdrop" data-k="不通过去向">落常规功能或观察池</td>
+      </tr><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">09</span><span class="tname">综合评分</span></td>
+        <td class="tin" data-k="输入">优先集</td>
+        <td data-k="判定标准">综合分须大于 90；不足时补强证据，不调整权重。</td>
+        <td data-k="产出"><span class="tout">TOP6 优先功能</span></td>
+        <td class="tdrop" data-k="不通过去向">常规功能</td>
+      </tr></tbody>
+    </table></div><div class="tblk" style="width:82%">
+    <div class="tcap"><span class="no">04</span><span class="nm">立项交付</span><span class="rg">STEP 10</span><span class="ds">优先功能立项，逐需求输出 PRD 与 GTM。</span></div>
+    <table>
+      <colgroup><col class="c-no"><col class="c-in"><col><col class="c-out"><col class="c-drop"></colgroup>
+      <thead><tr><th>步骤</th><th>输入</th><th>判定标准</th><th>产出</th><th>不通过去向</th></tr></thead>
+      <tbody><tr>
+        <td class="tno" data-k="步骤"><span class="tnum">10</span><span class="tname">立项交付</span></td>
+        <td class="tin" data-k="输入">TOP6 优先功能</td>
+        <td data-k="判定标准">优先功能立项，逐需求输出 PRD 与 GTM。</td>
+        <td data-k="产出"><span class="tout">TOP5</span></td>
+        <td class="tdrop" data-k="不通过去向">中优先级或观察</td>
+      </tr></tbody>
+    </table></div></div></div><div class="ft">文案按判定标准重写，核验通过后合并到主页。</div></div></body></html>

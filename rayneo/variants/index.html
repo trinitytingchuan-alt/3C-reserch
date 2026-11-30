@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>方法论 · 候选版本</title><style>
+:root{--paper:#FFFFFF;--surface:#F5F5F7;--surface-2:#FBFBFD;--ink:#1D1D1F;--ink-mid:#515154;--ink-lo:#86868B;--ink-faint:#A1A1A6;--line:#D2D2D7;--line-soft:#E8E8ED;--line-strong:#B8B8BE;--signal:#0071E3;--signal-dim:rgba(0,113,227,.06);--signal-line:rgba(0,113,227,.28);--font-display:"Manrope","Noto Sans SC",sans-serif;--font-body:"Manrope","Noto Sans SC",sans-serif;--font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;--r-sm:12px;--r-md:18px;--r-lg:22px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1120px;margin:0 auto;padding:48px 32px 80px}
+.back{display:inline-block;font-family:var(--font-mono);font-size:11px;color:var(--signal);margin-bottom:28px;text-decoration:none}
+.vtag{display:inline-block;font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--signal);background:var(--paper);border:1px solid var(--signal-line);border-radius:5px;padding:4px 10px;margin-bottom:16px}
+h1{font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.2}
+.goal{margin-top:12px;max-width:78ch;font-size:14.5px;line-height:1.75;color:var(--ink-mid)}
+.kicker{margin-top:36px;margin-bottom:12px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink-lo)}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ph{padding:13px 15px;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-sm)}
+.ph .no{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--signal)}
+.ph .nm{display:block;margin-top:5px;font-family:var(--font-display);font-size:14.5px;font-weight:600}
+.ph .rg{display:block;margin-top:2px;font-family:var(--font-mono);font-size:10px;color:var(--ink-lo)}
+.ph .ds{display:block;margin-top:7px;font-size:11.5px;line-height:1.55;color:var(--ink-mid)}
+.body{margin-top:36px}
+.ft{margin-top:32px;padding-top:16px;border-top:1px solid var(--line-soft);font-family:var(--font-mono);font-size:10.5px;color:var(--ink-lo)}
+@media(max-width:760px){.page{padding:28px 16px 60px}.phases{grid-template-columns:1fr 1fr}h1{font-size:24px}}
+
+.idx{margin-top:28px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.i{display:block;padding:22px;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-md);box-shadow:0 1px 2px rgba(0,0,0,.03),0 6px 20px rgba(0,0,0,.04);transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s var(--ease)}
+.i h2,.i p,.i .tag,.i .go{text-decoration:none}
+.i:hover{transform:translateY(-3px);border-color:var(--signal-line);box-shadow:0 2px 6px rgba(0,0,0,.05),0 18px 44px rgba(0,0,0,.09)}
+.i .tag{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--signal)}
+.i h2{font-family:var(--font-display);font-size:19px;font-weight:600;margin-top:9px;letter-spacing:-.02em}
+.i p{margin-top:9px;font-size:12.5px;line-height:1.7;color:var(--ink-mid)}
+.i .go{display:inline-block;margin-top:16px;font-family:var(--font-mono);font-size:11px;color:var(--signal)}
+.note{margin-top:26px;padding:16px 18px;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--r-sm);font-size:12.5px;line-height:1.75;color:var(--ink-mid)}
+@media(max-width:760px){.idx{grid-template-columns:1fr}}
+</style></head><body><div class="page"><div class="vtag">方法论 · 候选版本</div><h1>方法论版式候选</h1><p class="goal">首张卡是整段八个块的版式重设计（内含方案 A/B/C 可在页内切换）；其后四张卡是段 02 十步决策表的四个历史候选，B 版已合并进主页。以下原文为 02 段的目标描述。</p><p class="goal">输入为公开渠道的产品信号，采集窗口限定近 12 个月，每条记录来源链接、发布日期与原文摘要。判定分两段：成立门核对需求真实性、场景成立性与工程可达性，任一不满足即淘汰或降级；排序门按五视角加权与十维评分排出先后，综合分须大于 90。判定依据与来源随需求留存，可回溯。通过两段的需求进入 TOP5，输出 PRD 与 GTM。</p>
+<div class="idx">
+<a class="i" href="method-ui.html"><span class="tag">方案集 · 整段版式重设计</span><h2>方法论 UI 美化（三方案可切换）</h2><p>整段八个块的层次重排：纲领块做双壳体量、规则块降为细线分组、边界块用页脚同族深色收束，正文提到 13.5px，蓝色强调每块只留一处，权重改堆叠色带、分档改阈值标尺、成熟度改横向轨道。顶部三张卡切换方案 A/B/C。段 02 决策表按 UC-45 原样保留。</p><span class="go">打开美化候选 →</span></a>
+<a class="i" href="a-rail.html"><span class="tag">VERSION A</span><h2>流程轴</h2><p>纵向步骤轴。每步一张卡，输入到输出单独成行，判据与不通过去向放在下方固定字段。过程感最强。</p><span class="go">打开版本 A →</span></a>
+<a class="i" href="b-table.html"><span class="tag">VERSION B · 已按反馈修订</span><h2>决策表 · 阶段分段</h2><p>采用决策表。四个阶段各成一张独立表，块间小间距断开，并按 100/94/88/82% 逐级收窄。列为步骤、输入、判定标准、产出、不通过去向。</p><span class="go">打开版本 B →</span></a>
+<a class="i" href="c-stages.html"><span class="tag">VERSION C</span><h2>阶段卡</h2><p>四张阶段卡逐级收窄，外形即漏斗。每阶段内含所属步骤与各自的输入输出、判据、去向。</p><span class="go">打开版本 C →</span></a>
+<a class="i" href="d-stage-table.html"><span class="tag">VERSION D · 已按反馈修订</span><h2>阶段卡 · 竖向决策表</h2><p>阶段卡分组保留。顶部写明方法、判定标准与留痕要求；字段图例只出现一次并滚动固定。每步按输入、判定标准、产出、不通过去向竖排列出，无装饰横条。</p><span class="go">打开版本 D →</span></a>
+</div>
+<div class="note">四个版本共用同一份步骤数据，差异在信息排布与视觉形式。B 版已按反馈采用决策表并拆成四张逐级收窄的独立表块，判定标准块按用户要求移除。主页已合并 B 版。</div>
+<div class="ft">主页：../index.html</div></div></body></html>
