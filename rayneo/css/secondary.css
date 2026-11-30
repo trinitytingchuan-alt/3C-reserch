@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em}
 .overlay::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:
   linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.5) 48%,rgba(255,255,255,0) 56%);
   mix-blend-mode:soft-light}
-.overlay::after{content:"";position:absolute;right:-8%;top:0;width:56vw;height:64vh;z-index:0;pointer-events:none;background-image:url(assets/func/glasses/g1_form_5712.jpg);background-size:cover;background-position:center;opacity:.05;filter:blur(2px);border-radius:32px;transform:rotate(-2deg)}
+.overlay::after{content:"";position:absolute;right:-8%;top:0;width:56vw;height:64vh;z-index:0;pointer-events:none;background-image:url(../assets/func/glasses/g1_form_5712.jpg);background-size:cover;background-position:center;opacity:.05;filter:blur(2px);border-radius:32px;transform:rotate(-2deg)}
 .overlay-main{position:relative;z-index:1}
 .overlay-bar{position:sticky;top:46px;z-index:6;background:rgba(255,255,255,.72);backdrop-filter:saturate(160%) blur(22px);border-bottom:1px solid rgba(0,113,227,.08);display:flex;align-items:center;gap:14px;padding:14px var(--s5)}
 .overlay-bar .ob-id{font-family:var(--font-mono);font-size:13px;color:var(--signal);font-weight:600}
