@@ -959,6 +959,22 @@ body{
 .brief-foot{padding:16px 30px 22px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;background:linear-gradient(180deg,#fff,#f8fafc)}
 
 
+/* === 首页概览首屏收拢：hero 与四张信号卡同屏完整可见，不裁切文字、不遮挡 === */
+.hero{padding-top:clamp(20px,3vh,32px);padding-bottom:clamp(16px,2.2vh,24px)}
+.hero h1{font-size:clamp(28px,3.7vw,44px)}
+.hero .lead{margin-top:12px;font-size:17px;line-height:1.5}
+.hero .meta{margin-top:16px;gap:20px}
+.hero .meta .item .v{font-size:16px}
+.hero-figure{max-height:clamp(300px,54vh,500px)}
+.fw{margin-top:clamp(14px,2.2vh,24px);gap:12px}
+.fw .cell{padding:10px 10px 12px}
+.fw .cell .ico{max-height:clamp(84px,13vh,132px);margin-bottom:8px}
+.fw .cell .t{font-size:13.5px}
+.fw .cell .d{font-size:11.5px;margin-top:1px}
+@media(max-width:900px){
+  .hero-figure{max-height:none}
+  .fw .cell .ico{max-height:none}
+}
 </style>
 </head>
 <body>
