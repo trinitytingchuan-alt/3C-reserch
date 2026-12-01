@@ -2058,19 +2058,35 @@ renderMetaRow();
     document.head.appendChild(l);
   }
   window.__prefetchSecondary = prefetch;
+  // 串行排队 + 空闲发起，避免并发预取挤占带宽反而拖慢点击导航
+  const queue = [];
+  let pumping = false;
+  function pump(){
+    if(pumping || !queue.length) return;
+    const next = queue.shift();
+    pumping = true;
+    const run = ()=>{ prefetch(next); pumping=false; setTimeout(pump, 200); };
+    if('requestIdleCallback' in window) requestIdleCallback(run, {timeout:1200});
+    else setTimeout(run, 60);
+  }
+  function enqueue(href){
+    if(!href || prefetched[href] || queue.indexOf(href)>=0) return;
+    queue.push(href);
+    pump();
+  }
   const io = new IntersectionObserver((es)=>{
     es.forEach(e=>{
       if(!e.isIntersecting) return;
       const el = e.target, id = el.dataset.id, type = el.dataset.sec;
-      if(id && type) prefetch(type + '-H2-' + id + '.html');
+      if(id && type) enqueue(type + '-H2-' + id + '.html');
       io.unobserve(el);
     });
-  }, {rootMargin:'200px 0px'});
+  }, {rootMargin:'0px'});
   function observe(){
     document.querySelectorAll('#top5grid .card[data-id], #gtmgrid .gcard[data-id]').forEach(el=>{
       const type = (el.id && el.id.indexOf('gtmcard-')===0) ? 'gtm' : 'prd';
       el.dataset.sec = type;
-      el.addEventListener('pointerenter', ()=>window.__prefetchSecondary(type+'-H2-'+el.dataset.id+'.html'), {once:true});
+      el.addEventListener('pointerenter', ()=>enqueue(type+'-H2-'+el.dataset.id+'.html'), {once:true});
       io.observe(el);
     });
   }
