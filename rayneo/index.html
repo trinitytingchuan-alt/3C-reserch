@@ -2075,7 +2075,10 @@ renderMetaRow();
     });
   }
   window.__observeSecondaryPrefetch = observe;
-  observe();
+  // 卡片由 renderFlist() 在后续脚本中追加，需等 DOM 完成后再挂载观察
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe);
+  else setTimeout(observe, 0);
+  setTimeout(observe, 300);
 })();
 
 // ── 返回定位：二级页返回主站时，URL 带 #top5card-XXX / #gtmcard-XXX 卡片锚点，
