@@ -2044,6 +2044,40 @@ renderFlist();
 renderHeroMeta();
 renderMetaRow();
 
+// ── 二级页预取：卡片进入视口/悬停时预取对应 PRD/GTM 页，消除首次跳转冷连接 TTFB ──
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  const prefetched = Object.create(null);
+  function prefetch(href){
+    if(!href || prefetched[href]) return;
+    prefetched[href] = true;
+    const l = document.createElement('link');
+    l.rel = 'prefetch';
+    l.as = 'document';
+    l.href = href;
+    document.head.appendChild(l);
+  }
+  window.__prefetchSecondary = prefetch;
+  const io = new IntersectionObserver((es)=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const el = e.target, id = el.dataset.id, type = el.dataset.sec;
+      if(id && type) prefetch(type + '-H2-' + id + '.html');
+      io.unobserve(el);
+    });
+  }, {rootMargin:'200px 0px'});
+  function observe(){
+    document.querySelectorAll('#top5grid .card[data-id], #gtmgrid .gcard[data-id]').forEach(el=>{
+      const type = (el.id && el.id.indexOf('gtmcard-')===0) ? 'gtm' : 'prd';
+      el.dataset.sec = type;
+      el.addEventListener('pointerenter', ()=>window.__prefetchSecondary(type+'-H2-'+el.dataset.id+'.html'), {once:true});
+      io.observe(el);
+    });
+  }
+  window.__observeSecondaryPrefetch = observe;
+  observe();
+})();
+
 // ── 返回定位：二级页返回主站时，URL 带 #top5card-XXX / #gtmcard-XXX 卡片锚点，
 //    卡片由 JS 动态渲染（加载瞬间不存在），需在渲染完成后主动滚动到对应卡片，避免"先到顶再定位" ──
 (function(){
