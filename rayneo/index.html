@@ -91,6 +91,8 @@ p{color:var(--ink-mid)}
 .rail-foot .rf-meta{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--ink-mid);line-height:1.4;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;letter-spacing:.01em;white-space:normal;word-break:break-all}
 .rail-foot .rf-meta svg{flex:0 0 auto;color:var(--ink-lo)}
 .rail-foot .rf-meta .lbl{color:var(--signal)}
+.rail-foot .rf-gh a{color:inherit;text-decoration:none;border-bottom:1px dashed var(--ink-faint);transition:color .2s,border-color .2s}
+.rail-foot .rf-gh a:hover{color:var(--signal);border-bottom-color:var(--signal)}
 .main{flex:1;margin-left:var(--rail-w);min-width:0}
 .nav.scrolled{opacity:0;pointer-events:none;height:0;overflow:hidden;border:0}
 .nav-inner{max-width:var(--maxw);margin:0 auto;padding:0 var(--s5);height:56px;display:flex;align-items:center;justify-content:space-between}
@@ -2024,7 +2026,7 @@ function renderHeroMeta(){
   const railSub = document.getElementById('railSub'); if(railSub) railSub.textContent = brandSub;
   const docTitle = document.getElementById('docTitle'); if(docTitle) docTitle.textContent = m.title || (brand + ' · ' + product + ' · 产品机会白皮书');
   const docDesc = document.getElementById('docDesc'); if(docDesc) docDesc.content = m.desc || '';
-  const rfGh = document.querySelector('.rf-gh'); if(rfGh) rfGh.textContent = authorGh;
+  const rfGh = document.querySelector('.rf-gh'); if(rfGh) rfGh.innerHTML = `<a href="https://github.com/${authorGh}" target="_blank" rel="noopener">${authorGh}</a>`;
   const rfMail = document.querySelector('.rf-mail'); if(rfMail) rfMail.textContent = authorMail;
   // 各 section 标题中的数字（证据链、功能总览等）由 DATA 注入
   document.querySelectorAll('[data-evcount]').forEach(el=>el.textContent = m.evidenceCount);
