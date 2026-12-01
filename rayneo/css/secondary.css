@@ -110,14 +110,14 @@ h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em}
 .overlay-nav a.active{color:var(--signal);background:var(--signal-dim);font-weight:600}
 .overlay-nav a.active .n{color:var(--signal)}
 /* 层级导航: 一级大号加粗, 二级缩进小号 */
-.overlay-nav a.nav-lv1{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:700;color:var(--ink);font-family:var(--font-display);padding:2px 8px;margin-top:2px;border-top:1px solid var(--line-soft);line-height:1.2;transition:all .2s var(--ease)}
+.overlay-nav a.nav-lv1{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;color:var(--ink-mid);font-family:var(--font-display);padding:3px 8px;margin-top:1px;border-top:1px solid var(--line-soft);line-height:1.25;transition:all .2s var(--ease)}
 .overlay-nav a.nav-lv1:first-of-type{margin-top:0;border-top:none}
-.overlay-nav a.nav-lv1 .n{font-family:var(--font-num);font-size:9.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--signal),#3d8de8);border-radius:5px;min-width:18px;height:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 4px rgba(0,113,227,.18)}
+.overlay-nav a.nav-lv1 .n{font-family:var(--font-num);font-size:9.5px;font-weight:600;color:var(--signal);background:var(--signal-dim);border:1px solid var(--signal-line);border-radius:5px;min-width:18px;height:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .overlay-nav a.nav-lv2{display:flex;align-items:baseline;gap:7px;font-size:10.5px;font-weight:500;color:var(--ink-lo);padding:1px 6px 1px 26px;border-left:2px solid var(--line-soft);margin-left:9px;line-height:1.15;transition:all .18s var(--ease)}
 .overlay-nav a.nav-lv2 .n{font-family:var(--font-num);font-size:9.5px;font-weight:700;color:var(--ink-faint);min-width:20px;flex-shrink:0}
 .overlay-nav a.nav-lv2:hover{color:var(--ink);border-left-color:var(--signal-line)}
-.overlay-nav a.nav-lv1.active{color:var(--signal);background:var(--signal-dim);border-radius:8px}
-.overlay-nav a.nav-lv1.active .n{background:linear-gradient(135deg,var(--signal),#3d8de8)}
+.overlay-nav a.nav-lv1.active{color:var(--signal);background:var(--signal-dim);border-radius:8px;font-weight:600}
+.overlay-nav a.nav-lv1.active .n{color:#fff;background:var(--signal)}
 .overlay-nav a.nav-lv2.active{color:var(--signal);background:var(--signal-dim);font-weight:600;border-radius:0 8px 8px 0;border-left-color:var(--signal)}
 .overlay-nav a.nav-lv2.active .n{color:var(--signal)}
 .prd-main{flex:1 1 auto;min-width:0}
@@ -759,3 +759,252 @@ h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em}
 .ep-dim-n{font:600 12.5px/1.3 var(--font-display);color:var(--ink)}
 .ep-dim-s{font:700 12px/1.2 var(--font-mono);color:var(--signal);letter-spacing:.02em;white-space:nowrap}
 .ep-dim-why{font:400 12.5px/1.55 var(--font-body);color:var(--ink-mid)}
+
+
+/* === UC-55 落地策略页美化：铺开布局、铺满导航、统一字体字号 === */
+/* 1. 正文铺开：加宽容器，充分利用视口 */
+.wrap{max-width:1520px !important}
+.prd-layout{gap:28px !important}
+.prd-aside{flex-basis:224px !important;min-height:calc(100vh - 108px) !important}
+/* 2. 导航铺满上下窗格：均匀分布，不再挤在顶部 */
+.overlay-nav{justify-content:space-between !important;height:100% !important;min-height:calc(100vh - 180px) !important}
+.overlay-nav.nav-compact{justify-content:space-between !important}
+.overlay-nav a{flex:0 0 auto}
+/* 3. 统一字体：全页单一 Inter（含 headings 与 mono） */
+.demo-bar,.demo-bar *,.prd-hero,.prd-hero *,.prd-aside,.prd-aside *,.overlay-nav,.overlay-nav *,.prd-main,.prd-main *,.prd-sec,.prd-sec *,.gtm-doc,.gtm-doc *{font-family:var(--font-display) !important}
+/* 4. 字号收敛五级：34 / 20 / 15 / 13 / 11 */
+.prd-hero h1,.ph-score .n{font-size:34px !important}
+.prd-sec h3,.prd-sec h3.lv2{font-size:20px !important}
+.gtm-doc-lead,.flag .f-big,.ph-val{font-size:15px !important}
+.prd-sec-lead,.flag .f-sub,.prd-aside a,.overlay-nav a{font-size:13px !important}
+.demo-bar .demo-tag,.demo-bar .demo-id,.ps-no,.ps-en,.flag .f-k,.overlay-nav a .n,.overlay-nav a.nav-lv1 .n,.overlay-nav a.nav-lv2 .n{font-size:11px !important}
+
+
+/* === UC-55 补充：全域字体硬性统一 + 溢出修复 === */
+body,body *{font-family:var(--font-display) !important}
+/* 收紧字号为五级（强制覆盖所有原规则） */
+.prd-hero h1,.ph-score .n{font-size:30px !important}
+.prd-sec h3,.prd-sec h3.lv2,.ph-val,.gtm-doc-lead{font-size:18px !important}
+.prd-sec-lead,.flag .f-big,.flag .f-sub,.prd-hero .ph-val,.overlay-nav a.nav-lv1{font-size:14px !important}
+.prd-aside a,.overlay-nav a,.overlay-nav a.nav-lv2,.prd-sec p,.gtm-doc *{font-size:12.5px !important}
+.ps-no,.ps-en,.flag .f-k,.overlay-nav a .n,.demo-bar .demo-tag,.demo-bar .demo-id,.prd-aside .as-h{font-size:11px !important}
+/* 横向溢出修复 */
+html,body{overflow-x:hidden}
+.wrap{max-width:100% !important;padding-left:40px !important;padding-right:40px !important;box-sizing:border-box}
+.prd-hero-grid{grid-template-columns:minmax(0,1fr) 260px !important}
+@media(max-width:768px){
+  .wrap{padding-left:16px !important;padding-right:16px !important}
+  .prd-hero-grid{grid-template-columns:1fr !important}
+}
+
+
+/* === UC-55 终：正文全域字号基线统一 === */
+.prd-main,.prd-main *{font-size:13px !important}
+.prd-main h1,.prd-main .ph-score .n{font-size:30px !important}
+.prd-main h3,.prd-main .gtm-doc-lead{font-size:18px !important}
+.prd-main .ps-no,.prd-main .ps-en,.prd-main .f-k,.prd-main .kv-k,.prd-main .bar-k{font-size:11px !important}
+
+
+/* === UC-55 全域基线：彻底收敛字号到五级 === */
+body,body *{font-size:13px !important}
+body h1{font-size:30px !important}
+body h3,body .ph-val,body .gtm-doc-lead,body .prd-pull,body .lv1-t{font-size:18px !important}
+body .ph-score .n{font-size:30px !important}
+body .ps-no,body .ps-en,body .f-k,body .demo-tag,body .demo-id,body .as-h,body a .n,body .ds-l,body .m-k{font-size:11px !important}
+
+
+/* === UC-56 侧栏固定全展：sticky 生效 + 15 项刚好铺满视口 === */
+/* 关键：aside 高度必须小于视口减去 top，sticky 才有滑动余量 */
+.prd-aside{
+  position:sticky !important;
+  top:76px !important;
+  height:calc(100vh - 96px) !important;
+  min-height:0 !important;
+  max-height:calc(100vh - 96px) !important;
+  overflow:hidden !important;
+  align-self:flex-start !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+.overlay-nav{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  height:100% !important;
+  justify-content:space-between !important;
+  overflow:hidden !important;
+}
+.overlay-nav a{flex:0 0 auto !important}
+@media(max-width:768px){
+  .prd-aside{position:static !important;height:auto !important;max-height:none !important;overflow:visible !important}
+  .overlay-nav{height:auto !important}
+}
+
+
+/* === UC-56 终：侧栏 fixed 固定，全量展示不滚动 === */
+.prd-aside{
+  position:fixed !important;
+  top:76px !important;
+  left:40px !important;
+  width:224px !important;
+  height:calc(100vh - 96px) !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:hidden !important;
+  z-index:50 !important;
+  flex:none !important;
+}
+.prd-layout{padding-left:252px !important}
+.overlay-nav{flex:1 1 auto !important;min-height:0 !important;height:100% !important;justify-content:space-between !important;overflow:hidden !important}
+@media(max-width:768px){
+  .prd-aside{position:static !important;left:auto !important;width:100% !important;height:auto !important;overflow:visible !important}
+  .prd-layout{padding-left:0 !important}
+}
+
+
+/* === UC-57 返回按钮固定：demo-bar 改 fixed 并给正文让位 === */
+.demo-bar{
+  position:fixed !important;
+  top:0 !important;
+  left:0 !important;
+  right:0 !important;
+  z-index:100 !important;
+}
+.prd-main,.prd-layout{padding-top:72px !important}
+@media(max-width:768px){.prd-main,.prd-layout{padding-top:92px !important}}
+
+
+/* === UC-58 导航全量可达：允许滚动 + 压缩行高在常见视口全展示 === */
+.overlay-nav{overflow-y:auto !important;overflow-x:hidden !important;scrollbar-width:thin !important}
+.prd-aside{overflow:hidden !important}
+.overlay-nav a{padding-top:2px !important;padding-bottom:2px !important;line-height:1.12 !important}
+.overlay-nav a.nav-lv1{margin-top:0 !important;padding-top:3px !important}
+@media(min-width:769px){
+  .overlay-nav a{font-size:11.5px !important}
+  .overlay-nav a.nav-lv1{font-size:12px !important}
+}
+
+
+/* === UC-58 终：35 项导航在 720p 起全量展示 === */
+@media(min-width:769px){
+  .overlay-nav a{padding:1px 8px !important;line-height:1.05 !important;font-size:11px !important;min-height:14px !important}
+  .overlay-nav a.nav-lv1{padding:2px 8px !important;font-size:11.5px !important;margin-top:0 !important;border-top:none !important}
+  .overlay-nav a.nav-lv2{padding:1px 8px 1px 22px !important}
+}
+
+
+/* === UC-58 补齐：720p 高度也全展示 === */
+@media(min-width:769px){
+  .overlay-nav a{padding:0 8px !important;line-height:1 !important;font-size:10.5px !important;min-height:13px !important}
+  .overlay-nav a.nav-lv1{padding:1px 8px !important;font-size:11px !important}
+  .overlay-nav a.nav-lv2{padding:0 8px 0 22px !important}
+  .prd-aside{height:calc(100vh - 84px) !important;top:72px !important}
+  .overlay-nav{padding-top:2px !important;padding-bottom:2px !important}
+}
+
+
+/* === UC-59 顶部留白收紧 + 导航字重变细且层级统一 === */
+/* 1. 顶部留白：顶栏 fixed 63px，正文只需 16px 让位 */
+.prd-main,.prd-layout{padding-top:16px !important}
+.prd-hero{padding-top:16px !important}
+@media(max-width:768px){.prd-main,.prd-layout,.prd-hero{padding-top:80px !important}}
+/* 2. 导航字重统一 400（细），字号层级一级 > 二级 */
+.overlay-nav a,.overlay-nav a.nav-lv1,.overlay-nav a.nav-lv2{
+  font-weight:400 !important;
+  color:var(--ink-lo) !important;
+}
+.overlay-nav a.nav-lv1{font-size:11.5px !important;color:var(--ink-mid) !important}
+.overlay-nav a.nav-lv2{font-size:10.5px !important}
+.overlay-nav a.nav-lv1.active{font-weight:600 !important;color:var(--signal) !important}
+
+
+/* === UC-59 补：正文让位精确对齐顶栏 63px，避免遮挡也不空 === */
+.prd-main,.prd-layout,.prd-hero{padding-top:48px !important}
+@media(max-width:768px){.prd-main,.prd-layout,.prd-hero{padding-top:76px !important}}
+
+
+/* === UC-60 顶部与横向均匀排版 === */
+/* 顶栏标题不与返回按钮两端拉扯，改为左对齐紧凑排列 */
+.demo-bar{justify-content:flex-start !important;gap:24px}
+.demo-bar .demo-title{margin-left:24px;text-align:left}
+/* 正文紧接侧栏右侧，左右留白一致 */
+@media(min-width:769px){
+  .wrap{padding-left:0 !important;padding-right:40px !important}
+  .prd-layout{padding-left:292px !important}
+  .prd-aside{left:40px}
+}
+
+
+/* === UC-60 终：正文负 margin 拉回，紧接侧栏右侧 === */
+@media(min-width:769px){
+  .prd-main{margin-left:-292px !important;width:calc(100% + 292px) !important}
+}
+
+
+/* === UC-61 顶部 hero 恢复留白与大图（仅顶部，其余保持现状） === */
+@media(min-width:769px){
+  .prd-hero{padding-top:48px !important;padding-bottom:32px !important}
+  .prd-hero-grid{grid-template-columns:minmax(0,1fr) 380px !important;gap:40px !important;align-items:center !important}
+  .prd-hero-grid > *:last-child{max-width:100% !important}
+}
+
+
+/* === UC-62 落地策略首屏留白收紧 === */
+@media(min-width:769px){
+  .prd-hero{padding-top:24px !important;padding-bottom:12px !important}
+  .prd-hero-grid{grid-template-columns:minmax(0,1fr) 380px !important;gap:40px !important;align-items:center !important}
+  .prd-sec:first-of-type{margin-top:4px !important}
+  .ph-rank{margin-bottom:8px !important}
+}
+
+
+/* === UC-62 补：hero 与首节之间的间距收紧 === */
+@media(min-width:769px){
+  .prd-hero + .prd-sec,.prd-main > .prd-sec:first-child{margin-top:8px !important}
+  .prd-hero{margin-bottom:0 !important}
+}
+
+
+/* === UC-62 终：第一段上边距收紧 === */
+.overlay .prd-sec{margin-top:8px !important}
+
+
+/* === UC-62 终2：收紧 hero 与分组标题之间的空白 === */
+.prd-main > .lv1,.prd-main > .doc-main > .lv1{margin-top:4px !important;margin-bottom:4px !important}
+.prd-main .lv1-h{margin-top:0 !important;margin-bottom:8px !important}
+
+
+
+
+
+
+/* === UC-62 终7：hero 高度收紧消除首屏空旷（不重叠） === */
+@media(min-width:769px){
+  .prd-hero{padding-top:16px !important;padding-bottom:8px !important}
+  .prd-hero-grid{grid-template-columns:minmax(0,1fr) 340px !important;gap:36px !important}
+  .ph-rank{margin-bottom:4px !important}
+  .overlay .prd-sec{margin-top:4px !important}
+}
+
+
+/* === UC-63 ICP 段重排：占满宽度 + 紧凑行距 + 三列阶段 === */
+#ps-02{padding:8px 24px 12px !important}
+#ps-02 .sig-h2{margin-top:14px !important;margin-bottom:8px !important}
+#ps-02 .aud-grid{grid-template-columns:1fr !important;gap:8px !important}
+#ps-02 .aud-card{padding:12px 16px !important;min-height:0 !important}
+#ps-02 .ent-wrap{display:grid !important;grid-template-columns:repeat(3,1fr) !important;gap:12px !important}
+#ps-02 .ent-row{display:block !important;padding:12px 14px !important;background:var(--surface-2) !important;border:1px solid var(--line-soft) !important;border-radius:8px !important;min-height:0 !important}
+#ps-02 .ent-ph{display:block !important;margin-bottom:6px !important;font-size:11px !important;color:var(--signal) !important;font-weight:600 !important}
+#ps-02 .ent-ac{display:block !important;font-size:12.5px !important;line-height:1.5 !important}
+@media(max-width:768px){
+  #ps-02 .ent-wrap{grid-template-columns:1fr !important}
+}
+
+
+/* === UC-64 去除重复标题行 + 收紧二级界面 === */
+.ph-rank{display:none !important}
+@media(min-width:769px){
+  .prd-hero{padding-top:12px !important;padding-bottom:8px !important;min-height:0 !important}
+  .prd-hero-grid{gap:36px !important}
+  .prd-hero h1{margin-top:0 !important}
+  .overlay .prd-sec{margin-top:2px !important}
+}
